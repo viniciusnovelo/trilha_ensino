@@ -196,15 +196,15 @@ async function checkAnswer(e){
   if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='♡ '+result.vidas;}
   $('solutionBtn').style.display='inline-block';
   solutionText = result.solution || result.feedback || '';
-  $('checkBtn').disabled=true; $('checkBtn').textContent='Resposta registrada';$('nextBtn').style.display='inline-block';
+  $('checkBtn').disabled=true; $('checkBtn').textContent='Resposta registrada';$('nextBtn').style.display='none';
   showFeedback(result.correct,result.correct?'Resposta correta! '+(result.feedback||''):'Ainda não é isso. '+(result.hint||result.feedback||'Revise a simulação.'));
   if(result.correct){
    const finish=await fetch(P.urls.finish,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});
    const done=await finish.json();if(!finish.ok)throw new Error(done.error||'Não foi possível registrar a fase.');
    state.completed.add(e.id);updateProgress();renderNavigation();
-   $('checkBtn').disabled=true;
-   toast('Fase registrada · +'+(done.xp_ganho||0)+' XP · +'+(done.moedas_ganhas||0)+' moedas');
-   $('statusText') && ($('statusText').textContent='Fase concluída. Retorne ao mapa para continuar a trilha.');
+   $('nextBtn').style.display='inline-block';$('checkBtn').disabled=true;
+   toast('Exercício registrado · +'+(done.xp_ganho||0)+' XP · +'+(done.moedas_ganhas||0)+' moedas');
+   $('statusText') && ($('statusText').textContent='Exercício concluído. Use o botão abaixo para continuar para o próximo exercício.');
   }
  }catch(error){showFeedback(false,error.message)}
 }
