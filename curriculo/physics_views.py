@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -63,6 +64,22 @@ def physics_player(request, fase_id):
         (indice for indice, item in enumerate(fases_modulo, start=1) if item.id == fase.id),
         1,
     )
+    exercicios_trilha = list(
+        Fase.objects.filter(
+            modulo__disciplina=fase.modulo.disciplina
+        ).select_related('modulo').order_by(
+            'modulo__ordem', 'ordem', 'id'
+        )
+    )
+    indice_atual = next(
+        (indice for indice, item in enumerate(exercicios_trilha) if item.id == fase.id),
+        -1,
+    )
+    proximo_exercicio = (
+        exercicios_trilha[indice_atual + 1]
+        if 0 <= indice_atual < len(exercicios_trilha) - 1
+        else None
+    )
     payload = {
         'phase': {
             'id': fase.id,
@@ -71,6 +88,13 @@ def physics_player(request, fase_id):
             'order': posicao_fase,
             'total_phases': len(fases_modulo),
         },
+        'next_exercise_url': (
+            reverse('fase_detalhe', args=[proximo_exercicio.id])
+            if proximo_exercicio else reverse('trilha', args=[fase.modulo.disciplina_id])
+        ),
+        'next_exercise_label': (
+            'Próximo exercício →' if proximo_exercicio else 'Concluir e voltar à trilha'
+        ),
         'attempt_id': attempt.pk,
         'questions': [_question_payload(q) for q in questions],
     }
