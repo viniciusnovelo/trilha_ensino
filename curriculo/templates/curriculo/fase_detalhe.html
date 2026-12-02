@@ -118,7 +118,7 @@
                             <div class="min-w-0">
                                 <p class="text-[9px] uppercase tracking-[.2em] text-white/40 font-black">{{ fase.modulo.titulo|upper }}</p>
                             </div>
-                            <span class="shrink-0 text-xs sm:text-sm text-slate-300 font-black">Fase {{ module_phase_order }} de {{ module_phase_total }}</span>
+                            <span class="shrink-0 text-xs sm:text-sm text-slate-300 font-black">Exercício {{ module_phase_order }} de {{ module_phase_total }}</span>
                         </div>
                         <div class="h-2 bg-black/35 rounded-full overflow-hidden border border-white/5" aria-label="Progresso do módulo">
                             <div class="bg-gradient-to-r from-green-400 to-emerald-300 h-full transition-all duration-500" style="width:{% widthratio module_phase_order module_phase_total 100 %}%"></div>
@@ -1490,7 +1490,7 @@
             if (data.concluida) {
 
                 enunciadoEl.innerText =
-                    "Fase concluída!";
+                    "Exercício concluído!";
 
 
                 const proximoModuloHtml =
@@ -1572,6 +1572,13 @@
                         <div class="mt-6 flex justify-center gap-3 flex-wrap">
 
                             <a
+                                href="{{ proximo_exercicio_url }}"
+                                class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-3 rounded-xl transition"
+                            >
+                                {{ proximo_exercicio_label }}
+                            </a>
+
+                            <a
                                 href="${revisaoUrl}"
                                 class="bg-orange-500 hover:bg-orange-400 text-white font-bold px-5 py-3 rounded-xl transition"
                             >
@@ -1609,7 +1616,7 @@
                 feedbackTitle.innerText =
                     data.modulo_concluido
                     ? "Módulo concluído!"
-                    : "Fase concluída!";
+                    : "Exercício concluído!";
 
 
                 feedbackTitle.className =
