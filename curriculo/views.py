@@ -13,6 +13,7 @@ from django.shortcuts import (
     redirect,
     render,
 )
+from django.urls import reverse
 from django.utils import timezone
 
 from .forms import CadastroUsuarioForm, DisciplinaForm
@@ -2713,6 +2714,20 @@ def fase_detalhe(
 
     fases_modulo = list(fase.modulo.fases.order_by('ordem', 'id'))
     module_phase_order = next((index for index, item in enumerate(fases_modulo, start=1) if item.pk == fase.pk), 1)
+    exercicios_trilha = list(
+        Fase.objects.filter(
+            modulo__disciplina=fase.modulo.disciplina
+        ).select_related('modulo').order_by('modulo__ordem', 'ordem', 'id')
+    )
+    indice_exercicio = next(
+        (index for index, item in enumerate(exercicios_trilha) if item.pk == fase.pk),
+        -1,
+    )
+    proximo_exercicio = (
+        exercicios_trilha[indice_exercicio + 1]
+        if 0 <= indice_exercicio < len(exercicios_trilha) - 1
+        else None
+    )
 
     contexto = contexto_papel(
         request
@@ -2722,6 +2737,8 @@ def fase_detalhe(
         'fase': fase,
         'module_phase_order': module_phase_order,
         'module_phase_total': len(fases_modulo),
+        'proximo_exercicio_url': reverse('fase_detalhe', args=[proximo_exercicio.pk]) if proximo_exercicio else reverse('trilha', args=[fase.modulo.disciplina_id]),
+        'proximo_exercicio_label': 'Próximo exercício →' if proximo_exercicio else 'Concluir e voltar à trilha',
         'questoes_json': questoes,
         'trilha_id': (
             fase.modulo.disciplina_id
