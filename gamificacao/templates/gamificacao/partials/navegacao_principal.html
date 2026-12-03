@@ -21,6 +21,23 @@
 }
 @media(min-width:768px){body{padding-left:220px!important}}
 @media(prefers-reduced-motion:reduce){.papert-nav-link{transition:none}}
+
+/* Correção de ancoragem: o trilho precisa ocupar a viewport, não o fluxo do documento. */
+@media (min-width:768px){
+  body{padding-left:220px!important;}
+  .papert-nav-rail{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    width:220px!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    transform:none!important;
+    box-sizing:border-box!important;
+    z-index:9999!important;
+  }
+}
 </style>
 <nav class="papert-nav-rail" aria-label="Navegação principal">
  <div class="papert-nav-brand"><div class="papert-nav-brand-mark" aria-hidden="true">📘</div><div class="papert-nav-brand-copy"><strong>PAPERT</strong><span>Trilha de Ensino</span></div></div>
