@@ -116,6 +116,24 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
  .game-header-top>.brand{grid-column:2!important;grid-row:1!important}
  .game-header-top>.hud{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;justify-content:center!important}
 }
+
+/* Correção definitiva: voltar e logo dividem o mesmo bloco, sem sobreposição */
+.game-header .game-header-top{position:relative!important;grid-template-columns:minmax(150px,1fr) minmax(0,auto) minmax(260px,1fr)!important}
+.game-header .game-header-leading{position:static!important;display:flex!important;align-items:center!important;justify-self:start!important;justify-content:flex-start!important;gap:14px!important;min-width:0!important;width:max-content!important;max-width:100%!important}
+.game-header .game-header-leading>a.back-link,
+.game-header .game-header-leading>a.back-icon-only{position:static!important;inset:auto!important;transform:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;margin:0!important;padding:9px!important;order:0!important}
+.game-header .game-header-leading>svg.papert-left-logo{position:static!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;display:block!important;box-sizing:border-box!important;width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;flex:0 0 48px!important;margin:0!important;object-fit:contain!important;order:1!important}
+.game-header .game-header-top>.brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;min-width:0!important}
+.game-header .game-header-top>.hud{grid-column:3!important;grid-row:1!important;justify-self:end!important;min-width:0!important}
+@media(max-width:760px){
+ .game-header .game-header-top{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr)!important;gap:5px!important}
+ .game-header .game-header-leading{gap:7px!important}
+ .game-header .game-header-leading>a.back-link,.game-header .game-header-leading>a.back-icon-only{width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;flex-basis:36px!important}
+ .game-header .game-header-leading>svg.papert-left-logo{width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;flex-basis:40px!important}
+ .game-header .game-header-top>.brand{grid-column:2!important;grid-row:1!important}
+ .game-header .game-header-top>.hud{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;justify-content:center!important}
+}
+
 </style></head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 <div class="app">
