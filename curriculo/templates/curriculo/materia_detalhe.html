@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{{ materia.nome }} · Trilha Ensino</title>
+    <title>{{ materia.nome }} · Trilha Ensino · Papert</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -43,7 +43,9 @@
             background: rgba(2,6,23,.48);
         }
     </style>
-</head>
+<link rel="icon" type="image/svg+xml" href="/static/curriculo/images/papert-logo.svg">
+    <meta name="application-name" content="Papert">
+    </head>
 
 <body class="{{ perfil.tema_fundo }} text-white min-h-screen font-sans relative">
 
@@ -62,7 +64,8 @@
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    Matérias
+                    <img src="/static/curriculo/images/papert-logo.svg" alt="Papert" class="w-9 h-9 object-contain">
+                    <span>Matérias</span>
                 </a>
 
                 <div class="flex items-center gap-2">
