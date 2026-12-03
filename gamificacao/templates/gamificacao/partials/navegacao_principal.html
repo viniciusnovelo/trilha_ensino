@@ -77,7 +77,10 @@
  body.papert-nav-collapsed{padding-left:76px!important}
  body.papert-nav-collapsed .papert-nav-rail{width:76px!important;padding-left:10px;padding-right:10px}
  body.papert-nav-collapsed .papert-nav-toggle{margin:0 auto}
- body.papert-nav-collapsed .papert-nav-brand{justify-content:center;gap:5px;padding-left:0;padding-right:0} body.papert-nav-collapsed .papert-nav-brand-logo{width:30px;height:30px;flex-basis:30px}
+ body.papert-nav-collapsed .papert-nav-brand{width:100%;justify-content:center;gap:0;padding-left:0;padding-right:0}
+ /* A trilha já exibe sua própria logo no cabeçalho. No menu recolhido, mantenha apenas o botão hambúrguer para evitar duplicação e sobreposição. */
+ body.papert-nav-collapsed .papert-nav-brand-logo{display:none!important}
+ body.papert-nav-collapsed .papert-nav-toggle{width:42px;height:42px;flex:0 0 42px;padding:0}
  body.papert-nav-collapsed .papert-nav-brand-copy,
  body.papert-nav-collapsed .papert-nav-link span,
  body.papert-nav-collapsed .papert-nav-foot{display:none}
