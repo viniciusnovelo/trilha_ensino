@@ -14,17 +14,17 @@
 @media(max-width:767px){
  body{padding-left:0!important;padding-bottom:5.6rem!important}
  .papert-nav-rail{display:none}
- /* Dock centralizado, com largura calculada pela viewport e sem depender do conteúdo. */
+ /* Dock ancorado diretamente nas duas laterais da viewport; sem transform ou safe-area que desloque a barra. */
  .papert-mobile-dock{
   position:fixed!important;
   z-index:99999!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;
-  width:calc(100vw - 24px)!important;
-  max-width:720px!important;
+  left:12px!important;
+  right:12px!important;
+  bottom:8px!important;
+  width:auto!important;
+  max-width:none!important;
   margin:0!important;
-  transform:translateX(-50%)!important;
+  transform:none!important;
   box-sizing:border-box!important;
   display:grid!important;
   grid-template-columns:repeat(4,minmax(0,1fr));
