@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel do Aluno · Trilha Ensino</title>
+    <title>Painel do Aluno · Trilha Ensino · Papert</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -241,7 +241,9 @@
         }
 
     </style>
-</head>
+<link rel="icon" type="image/svg+xml" href="/static/curriculo/images/papert-logo.svg">
+    <meta name="application-name" content="Papert">
+    </head>
 
 <body class="{{ perfil.tema_fundo }} text-white min-h-screen font-sans relative">
 
@@ -262,7 +264,9 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-4">
 
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex items-center gap-3">
+                        <img src="/static/curriculo/images/papert-logo.svg" alt="Papert" class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 drop-shadow-lg">
+                        <div class="min-w-0">
                         <p class="text-[10px] uppercase tracking-[.28em] text-white/40 font-black">
                             Trilha Ensino · Ensino Médio
                         </p>
@@ -278,6 +282,7 @@
                         <p class="text-xs sm:text-sm text-white/45 mt-1">
                             Escolha uma matéria e entre em um jogo para continuar aprendendo.
                         </p>
+                        </div>
                     </div>
 
 
