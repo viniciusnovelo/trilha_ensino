@@ -3,7 +3,7 @@
 .papert-nav-rail{position:fixed;inset:0 auto 0 0;z-index:80;width:220px;padding:24px 14px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(7,13,29,.97),rgba(8,15,32,.94));border-right:1px solid rgba(148,163,184,.15);backdrop-filter:blur(20px)}
 .papert-nav-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 25px;margin-bottom:18px;border-bottom:1px solid rgba(148,163,184,.12)}
 .papert-nav-brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.18);padding:0}
-.papert-nav-brand-copy{min-width:0}.papert-nav-brand-copy strong{display:block;font-size:14px;letter-spacing:.12em;color:#e2e8f0}.papert-nav-brand-copy span{display:block;margin-top:3px;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(148,163,184,.58)}
+.papert-nav-brand-logo{display:block;width:38px;height:38px;flex:0 0 38px;object-fit:contain;filter:drop-shadow(0 2px 7px rgba(56,189,248,.18))}.papert-nav-brand-copy{min-width:0}.papert-nav-brand-copy strong{display:block;font-size:14px;letter-spacing:.12em;color:#e2e8f0}.papert-nav-brand-copy span{display:block;margin-top:3px;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(148,163,184,.58)}
 .papert-nav-links{display:grid;gap:7px}
 .papert-nav-link{display:flex;align-items:center;gap:13px;min-height:48px;padding:0 13px;border:1px solid transparent;border-radius:13px;color:rgba(203,213,225,.68);font-size:13px;font-weight:800;text-decoration:none;transition:background .18s ease,color .18s ease,border-color .18s ease}
 .papert-nav-link svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -76,7 +76,7 @@
  body.papert-nav-collapsed{padding-left:76px!important}
  body.papert-nav-collapsed .papert-nav-rail{width:76px!important;padding-left:10px;padding-right:10px}
  body.papert-nav-collapsed .papert-nav-toggle{margin:0 auto}
- body.papert-nav-collapsed .papert-nav-brand{justify-content:center;padding-left:0;padding-right:0}
+ body.papert-nav-collapsed .papert-nav-brand{justify-content:center;gap:5px;padding-left:0;padding-right:0} body.papert-nav-collapsed .papert-nav-brand-logo{width:30px;height:30px;flex-basis:30px}
  body.papert-nav-collapsed .papert-nav-brand-copy,
  body.papert-nav-collapsed .papert-nav-link span,
  body.papert-nav-collapsed .papert-nav-foot{display:none}
@@ -86,7 +86,7 @@
 @media(max-width:767px){.papert-nav-toggle{display:none}}
 </style>
 <nav class="papert-nav-rail" aria-label="Navegação principal">
- <div class="papert-nav-brand"><button class="papert-nav-toggle papert-nav-brand-mark" type="button" aria-label="Recolher menu" aria-expanded="true" title="Recolher menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="papert-nav-brand-copy"><strong>PAPERT</strong><span>Trilha de Ensino</span></div></div>
+ <div class="papert-nav-brand"><button class="papert-nav-toggle papert-nav-brand-mark" type="button" aria-label="Recolher menu" aria-expanded="true" title="Recolher menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><img class="papert-nav-brand-logo" src="{% static 'curriculo/images/papert-logo.svg' %}" alt="Logo Papert"><div class="papert-nav-brand-copy"><strong>PAPERT</strong><span>Trilha de Ensino</span></div></div>
  <div class="papert-nav-links">
   <a href="{% url 'dashboard_aluno' %}#inicio" class="papert-nav-link {% if secao == 'inicio' %}is-active{% endif %}" {% if secao == 'inicio' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
   <a href="{% url 'dashboard_aluno' %}#materias" class="papert-nav-link {% if secao == 'materias' %}is-active{% endif %}" {% if secao == 'materias' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h6"/></svg><span>Matérias</span></a>
