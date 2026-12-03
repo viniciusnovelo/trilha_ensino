@@ -794,26 +794,6 @@
         </main>
 
     </div>
-
-
-        <nav class="mobile-dock" aria-label="Navegação principal">
-            <a href="#inicio" aria-label="Início">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-                <span>Início</span>
-            </a>
-            <a href="#materias" aria-label="Matérias">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h6"/></svg>
-                <span>Matérias</span>
-            </a>
-            <a href="{% url 'loja' %}" aria-label="Loja">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18l-1.5 12h-15z"/><path d="M8 8a4 4 0 0 1 8 0M9 12v.01M15 12v.01"/></svg>
-                <span>Loja</span>
-            </a>
-            <a href="{% url 'perfil_gamificacao' %}" aria-label="Perfil">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-                <span>Perfil</span>
-            </a>
-        </nav>
-
+{% include 'gamificacao/partials/navegacao_principal.html' with secao='inicio' %}
 </body>
 </html>
