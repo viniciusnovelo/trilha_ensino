@@ -262,20 +262,21 @@
 
             <div class="w-full px-5 sm:px-8 lg:px-10 py-4">
 
-                <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5">
 
-                    <div class="min-w-0 flex items-center gap-3">
-                        <svg class="papert-inline-logo w-14 h-14 sm:w-16 sm:h-16 shrink-0 drop-shadow-lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Símbolo Papert"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><path d="M32 73c13-17 25-13 39-3 10 8 19 5 26-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/><g filter="url(#glow)" fill="none" stroke-width="5"><circle cx="32" cy="73" r="8" stroke="#438cff"/><circle cx="71" cy="70" r="8" stroke="#22c995"/><circle cx="98" cy="42" r="10" stroke="#ffb52e"/></g><path d="m98 35 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffcf5a"/></svg>
-                        <div class="min-w-0">
-                            <p class="text-[10px] uppercase tracking-[.28em] text-cyan-300/70 font-black">Papert · Trilha de Ensino</p>
-                            <p class="text-[10px] uppercase tracking-[.2em] text-white/40 font-black mt-1">Ensino Médio</p>
-                            <h1 class="text-2xl sm:text-3xl font-black mt-1 truncate">
-                                Olá,
-                                <span class="text-yellow-400">{{ user.first_name|default:user.username }}</span>
-                                <span aria-hidden="true">👋</span>
-                            </h1>
-                            <p class="text-xs sm:text-sm text-white/45 mt-1">Escolha uma matéria e entre em um jogo para continuar aprendendo.</p>
-                        </div>
+                    <div class="flex items-center justify-start">
+                        <svg class="papert-inline-logo w-12 h-12 sm:w-16 sm:h-16 shrink-0 drop-shadow-lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Símbolo Papert"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><path d="M32 73c13-17 25-13 39-3 10 8 19 5 26-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/><g filter="url(#glow)" fill="none" stroke-width="5"><circle cx="32" cy="73" r="8" stroke="#438cff"/><circle cx="71" cy="70" r="8" stroke="#22c995"/><circle cx="98" cy="42" r="10" stroke="#ffb52e"/></g><path d="m98 35 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffcf5a"/></svg>
+                    </div>
+
+                    <div class="min-w-0 text-center">
+                        <p class="text-[10px] uppercase tracking-[.28em] text-cyan-300/70 font-black">Papert · Trilha de Ensino</p>
+                        <p class="text-[10px] uppercase tracking-[.2em] text-white/40 font-black mt-1">Ensino Médio</p>
+                        <h1 class="text-2xl sm:text-3xl font-black mt-1 truncate">
+                            Olá,
+                            <span class="text-yellow-400">{{ user.first_name|default:user.username }}</span>
+                            <span aria-hidden="true">👋</span>
+                        </h1>
+                        <p class="hidden sm:block text-xs sm:text-sm text-white/45 mt-1">Escolha uma matéria e entre em um jogo para continuar aprendendo.</p>
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0">
