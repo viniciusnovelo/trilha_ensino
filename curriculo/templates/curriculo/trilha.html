@@ -629,24 +629,58 @@
         }
 
     
-/* Cabeçalho do mapa com a mesma composição visual dos players */
-.game-header{position:relative;z-index:30;flex:0 0 86px;box-sizing:border-box;height:86px;min-height:86px;padding:5px clamp(16px,3vw,40px) 4px;background:rgba(2,6,23,.62);border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(22px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
-.game-header-inner{max-width:none;width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box}
-.game-header-main{height:42px;min-height:42px;flex:0 0 42px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;position:relative}
-.back-link{justify-self:start;display:inline-flex;align-items:center;gap:8px;color:rgba(226,232,240,.72);font-weight:800;text-decoration:none;padding:9px 12px;border-radius:12px;white-space:nowrap}
-.brand{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:max-content;max-width:100%;margin:0 auto;text-align:center}
-.brand-kicker{display:block;width:100%;margin:0;text-align:center;font-size:9px;letter-spacing:.3em;font-weight:900;color:rgba(255,255,255,.48);line-height:1.2}
-.brand-title{display:block;width:100%;margin:0;text-align:center;font-size:clamp(19px,2vw,27px);font-weight:1000;color:#facc15;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
-.hud{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
-.phase-progress{width:min(700px,100%);max-width:700px;min-height:17px;margin:0 auto;flex:0 0 17px;box-sizing:border-box}
+/* Cabeçalho da trilha: mesma altura e hierarquia visual do cabeçalho de exercício */
+.game-header{
+  position:relative; z-index:30;
+  display:block;
+  flex:0 0 86px !important;
+  width:100%; height:86px !important; min-height:86px !important; max-height:86px;
+  box-sizing:border-box; padding:0 !important; margin:0;
+  overflow:visible;
+  background:rgba(2,6,23,.62);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  backdrop-filter:blur(22px);
+  box-shadow:0 10px 35px rgba(0,0,0,.12);
+}
+.game-header-inner{
+  position:relative; width:100%; max-width:none; height:100%;
+  margin:0; padding:0 clamp(16px,2vw,28px);
+  display:flex; flex-direction:column; justify-content:center;
+  gap:2px; box-sizing:border-box;
+}
+.game-header-main{
+  position:relative; width:100%; height:64px; min-height:64px; flex:0 0 64px;
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:12px; box-sizing:border-box;
+}
+.header-left{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;gap:10px;min-width:0}
+.papert-header-logo{position:static;display:block;flex:0 0 64px;width:64px;height:64px;transform:none;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}
+.game-header .back-link.back-icon-only{position:static;left:auto;top:auto;transform:none;z-index:auto;margin:0;padding:0;flex:0 0 42px}
+.game-header .back-link.back-icon-only:hover{transform:translateX(-2px)}
+.back-link{display:inline-flex;align-items:center;justify-content:center;color:rgba(226,232,240,.78);text-decoration:none;white-space:nowrap}
+.brand{grid-column:2;grid-row:1;display:flex;flex-direction:column!important;align-items:center!important;justify-content:center;gap:0!important;width:max-content;max-width:100%;margin:0 auto;text-align:center!important}
+.brand-kicker{display:block;width:100%;margin:0;text-align:center!important;font-size:9px;letter-spacing:.3em;font-weight:900;color:rgba(255,255,255,.48);line-height:1.2}
+.brand-title{display:block;width:100%;margin:0;text-align:center!important;font-size:clamp(19px,2vw,27px);font-weight:1000;color:#facc15;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+.hud{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap;min-width:0}
+.phase-progress{width:min(570px,100%);max-width:570px;height:18px;min-height:18px;margin:0 auto;flex:0 0 18px;box-sizing:border-box}
 .phase-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:rgba(255,255,255,.55);font-size:9px;line-height:10px;font-weight:850;margin-bottom:2px;white-space:nowrap}
 .phase-track{height:4px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
 .phase-fill{height:100%;background:linear-gradient(90deg,#facc15,#34d399);border-radius:99px;transition:width .35s ease}
-@media(max-width:760px){.game-header{flex-basis:82px;height:82px;min-height:82px;padding:4px 12px 3px}.game-header-inner{gap:1px}.game-header-main{height:40px;min-height:40px;flex-basis:40px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.phase-progress{flex-basis:16px;min-height:16px}.phase-meta{font-size:8px;line-height:9px;margin-bottom:2px}.brand-title{max-width:46vw}.hud{gap:4px}.hud-pill{padding:6px 7px;font-size:10px}}
-
-.game-header-inner{position:static}.papert-header-logo{position:absolute;left:clamp(62px,4.5vw,78px);top:50%;transform:translateY(-50%);width:64px;height:64px;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}.game-header .back-link.back-icon-only{position:absolute;left:clamp(10px,1.2vw,20px);top:50%;transform:translateY(-50%);margin:0;padding:0;z-index:2}.game-header .back-link.back-icon-only:hover{transform:translate(-2px,-50%)}.brand{flex-direction:column!important;align-items:center!important;gap:0!important;text-align:center!important}.brand-kicker,.brand-title{text-align:center!important}@media(max-width:760px){.papert-header-logo{left:54px;width:48px;height:48px}.game-header .back-link.back-icon-only{left:8px}.game-header-main{gap:4px}.brand-title{max-width:34vw}}
-/* A marca da trilha permanece centralizada; somente o símbolo fica ancorado à esquerda. */
-</style>
+@media(max-width:760px){
+ .game-header{flex-basis:82px!important;height:82px!important;min-height:82px!important;max-height:82px}
+ .game-header-inner{padding:0 8px;gap:1px}
+ .game-header-main{height:60px;min-height:60px;flex-basis:60px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}
+ .header-left{gap:5px}
+ .papert-header-logo{width:48px;height:48px;flex-basis:48px}
+ .game-header .back-link.back-icon-only{width:36px;height:36px;flex-basis:36px}
+ .game-header .back-link.back-icon-only svg{width:18px;height:18px}
+ .phase-progress{height:17px;min-height:17px;flex-basis:17px;width:min(570px,96%)}
+ .phase-meta{font-size:8px;line-height:9px;margin-bottom:2px}
+ .brand-title{max-width:34vw;font-size:18px}
+ .brand-kicker{font-size:7px;letter-spacing:.2em}
+ .hud{gap:3px;flex-wrap:nowrap}
+ .hud-pill{padding:5px 6px;font-size:9px}
+}</style>
 
 <link rel="icon" type="image/svg+xml" href="/static/curriculo/images/papert-logo.svg">
     <meta name="application-name" content="Papert">
@@ -674,11 +708,11 @@
 
     <header class="game-header">
       <div class="game-header-inner">
-        <svg class="papert-header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Símbolo Papert"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><path d="M32 73c13-17 25-13 39-3 10 8 19 5 26-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/><g filter="url(#glow)" fill="none" stroke-width="5"><circle cx="32" cy="73" r="8" stroke="#438cff"/><circle cx="71" cy="70" r="8" stroke="#22c995"/><circle cx="98" cy="42" r="10" stroke="#ffb52e"/></g><path d="m98 35 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffcf5a"/></svg>
+
         <div class="game-header-main">
-          <a href="{% if modo_preview_aluno %}{% url 'editar_trilha' trilha.id %}{% elif papel_efetivo == 'professor' %}{% url 'dashboard_professor' %}{% else %}{% url 'dashboard_aluno' %}{% endif %}" class="back-link back-icon-only" aria-label="{% if modo_preview_aluno %}Voltar ao editor{% else %}Voltar ao painel{% endif %}" title="{% if modo_preview_aluno %}Voltar ao editor{% else %}Voltar ao painel{% endif %}">
+          <div class="header-left">\n          <a href="{% if modo_preview_aluno %}{% url 'editar_trilha' trilha.id %}{% elif papel_efetivo == 'professor' %}{% url 'dashboard_professor' %}{% else %}{% url 'dashboard_aluno' %}{% endif %}" class="back-link back-icon-only" aria-label="{% if modo_preview_aluno %}Voltar ao editor{% else %}Voltar ao painel{% endif %}" title="{% if modo_preview_aluno %}Voltar ao editor{% else %}Voltar ao painel{% endif %}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
-          </a>
+          </a>\n        <svg class="papert-header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Símbolo Papert"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><path d="M32 73c13-17 25-13 39-3 10 8 19 5 26-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/><g filter="url(#glow)" fill="none" stroke-width="5"><circle cx="32" cy="73" r="8" stroke="#438cff"/><circle cx="71" cy="70" r="8" stroke="#22c995"/><circle cx="98" cy="42" r="10" stroke="#ffb52e"/></g><path d="m98 35 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffcf5a"/></svg>\n          </div>\n
           <div class="brand"><p class="brand-kicker">PAPERT · TRILHA DE ENSINO</p><h1 class="brand-title" title="{{ trilha.nome }}">{{ trilha.nome }}</h1></div>
           <div class="hud">
             {% if papel_exibicao == 'aluno' and not modo_preview_aluno %}
