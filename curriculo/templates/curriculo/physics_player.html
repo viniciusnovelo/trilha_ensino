@@ -70,6 +70,28 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 .papert-left-logo{position:absolute;left:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);display:block;width:64px;height:64px;min-width:64px;max-width:64px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28));pointer-events:none}
 .back-link{margin-left:76px}
 @media(max-width:760px){.papert-left-logo{left:14px;width:48px;height:48px;min-width:48px;max-width:48px}.back-link{margin-left:54px}}
+
+/* Menu lateral recolhível do ambiente de jogo */
+.game-menu-toggle{position:absolute;left:clamp(108px,9vw,138px);top:18px;z-index:65;width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(148,163,184,.24);border-radius:13px;background:rgba(15,23,42,.82);color:#e5edf8;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.22);transition:background .2s,border-color .2s,transform .2s}
+.game-menu-toggle:hover{background:rgba(30,41,59,.98);border-color:rgba(103,232,249,.5);transform:translateY(-1px)}
+.game-menu-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.game-menu-backdrop{position:fixed;inset:0;z-index:190;background:rgba(2,6,23,.62);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.game-menu-drawer{position:fixed;inset:0 auto 0 0;z-index:200;width:min(286px,86vw);padding:22px 16px 18px;background:linear-gradient(180deg,#101a2c,#080f1d);border-right:1px solid rgba(148,163,184,.18);box-shadow:18px 0 55px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .24s ease;display:flex;flex-direction:column}
+body.game-menu-open .game-menu-backdrop{opacity:1;visibility:visible}
+body.game-menu-open .game-menu-drawer{transform:translateX(0)}
+.game-menu-brand{display:flex;align-items:center;gap:11px;padding:2px 4px 22px;border-bottom:1px solid rgba(148,163,184,.14)}
+.game-menu-brand svg{width:42px;height:42px;flex:none}
+.game-menu-brand strong{display:block;color:#f8fafc;font-size:13px;letter-spacing:.13em}
+.game-menu-brand small{display:block;margin-top:4px;color:#7f91aa;font-size:9px;font-weight:800;letter-spacing:.15em}
+.game-menu-close{margin-left:auto;width:34px;height:34px;border:1px solid rgba(148,163,184,.2);border-radius:10px;background:rgba(255,255,255,.05);color:#cbd5e1;font-size:20px;cursor:pointer}
+.game-menu-links{display:grid;gap:7px;padding-top:18px}
+.game-menu-links a{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid transparent;border-radius:12px;color:#aebbd0;text-decoration:none;font-size:13px;font-weight:800;transition:background .18s,color .18s,border-color .18s}
+.game-menu-links a:hover,.game-menu-links a:focus-visible{background:rgba(56,189,248,.1);border-color:rgba(56,189,248,.22);color:#f8fafc;outline:none}
+.game-menu-links svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.game-menu-footer{margin-top:auto;padding:15px 8px 3px;border-top:1px solid rgba(148,163,184,.12);color:#64748b;font-size:9px;font-weight:900;letter-spacing:.15em}
+body.game-menu-open{overflow:hidden}
+@media(max-width:760px){.game-menu-toggle{left:70px;top:13px;width:38px;height:38px}.game-menu-brand svg{width:38px;height:38px}}
+
 </style>
 <meta name="application-name" content="Papert">
 
@@ -78,6 +100,26 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 </style>
 </head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
+
+<button class="game-menu-toggle" id="gameMenuToggle" type="button" aria-label="Abrir menu de navegação" aria-controls="gameMenuDrawer" aria-expanded="false" title="Abrir menu">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+<div class="game-menu-backdrop" id="gameMenuBackdrop" aria-hidden="true"></div>
+<aside class="game-menu-drawer" id="gameMenuDrawer" aria-label="Menu principal" aria-hidden="true">
+  <div class="game-menu-brand">
+    <svg viewBox="0 0 128 128" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><circle cx="32" cy="73" r="8" fill="none" stroke="#438cff" stroke-width="5"/><circle cx="71" cy="70" r="8" fill="none" stroke="#22c995" stroke-width="5"/><circle cx="98" cy="42" r="10" fill="none" stroke="#ffb52e" stroke-width="5"/></svg>
+    <div><strong>PAPERT</strong><small>TRILHA DE ENSINO</small></div>
+    <button class="game-menu-close" id="gameMenuClose" type="button" aria-label="Fechar menu">×</button>
+  </div>
+  <nav class="game-menu-links">
+    <a href="{% url 'dashboard_aluno' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+    <a href="{% url 'dashboard_aluno' %}#materias"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Matérias</a>
+    <a href="{% url 'loja' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-2 12H5L3 8Z"/><path d="M8 8a4 4 0 0 1 8 0M3 8l2-5h14l2 5"/></svg>Loja</a>
+    <a href="{% url 'perfil_gamificacao' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a>
+  </nav>
+  <div class="game-menu-footer">APRENDER · JOGAR · EVOLUIR</div>
+</aside>
+
 {% include 'gamificacao/partials/paisagem_animada.html' %}
 <header class="game-header relative z-30">
   <div class="game-header-inner">
@@ -445,4 +487,29 @@ default:txt('Experimento visual',cx,150,18,'#52647d',800,'center');txt('Os contr
  state.raf=requestAnimationFrame(frame);
 })();
 </script>
+
+<script>
+(() => {
+  const toggle = document.getElementById('gameMenuToggle');
+  const drawer = document.getElementById('gameMenuDrawer');
+  const backdrop = document.getElementById('gameMenuBackdrop');
+  const close = document.getElementById('gameMenuClose');
+  if (!toggle || !drawer || !backdrop || !close) return;
+  const setOpen = (open) => {
+    document.body.classList.toggle('game-menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+    drawer.setAttribute('aria-hidden', String(!open));
+    if (open) close.focus();
+    else toggle.focus();
+  };
+  toggle.addEventListener('click', () => setOpen(!document.body.classList.contains('game-menu-open')));
+  close.addEventListener('click', () => setOpen(false));
+  backdrop.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.body.classList.contains('game-menu-open')) setOpen(false);
+  });
+})();
+</script>
+
 </body></html>
