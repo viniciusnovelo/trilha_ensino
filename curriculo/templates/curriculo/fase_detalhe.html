@@ -69,7 +69,11 @@
 
 <link rel="icon" type="image/svg+xml" href="/static/curriculo/images/papert-logo.svg">
     <meta name="application-name" content="Papert">
-    </head>
+    
+<style>
+.back-icon-only{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(148,163,184,.22);border-radius:13px;background:rgba(15,23,42,.48);color:rgba(226,232,240,.78);transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}.back-icon-only:hover{background:rgba(255,255,255,.10);border-color:rgba(148,163,184,.42);color:#fff;transform:translateX(-2px)}.back-icon-only:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}.back-icon-only svg,.back-arrow-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.back-link.back-icon-only{padding:0;margin-left:0}
+</style>
+</head>
 
 
 <body class="{{ tema_aplicado }} text-white min-h-screen flex flex-col font-sans">
@@ -93,9 +97,8 @@
         <div class="px-4 md:px-8 py-3 sm:py-4">
             <div class="max-w-7xl mx-auto relative">
                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                    <a href="{% url 'trilha' trilha_id %}" class="justify-self-start inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-black text-white/65 hover:text-white hover:bg-white/5 transition" title="Voltar ao mapa da trilha">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                        <span class="hidden sm:inline">Trilha</span>
+                    <a href="{% url 'trilha' trilha_id %}" class="back-icon-only justify-self-start" aria-label="Voltar ao mapa da trilha" title="Voltar ao mapa da trilha">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
                     </a>
                     <div class="text-center min-w-0">
                         <p class="text-[9px] sm:text-[10px] uppercase tracking-[.3em] text-white/45 font-black">Trilha</p>
@@ -288,11 +291,8 @@
                     O professor ainda precisa cadastrar as atividades.
                 </p>
 
-                <a
-                    href="{% url 'trilha' trilha_id %}"
-                    class="inline-block bg-slate-600 hover:bg-slate-500 text-white font-bold px-6 py-3 rounded-xl transition"
-                >
-                    Voltar ao mapa
+                <a href="{% url 'trilha' trilha_id %}" class="back-icon-only" aria-label="Voltar ao mapa da trilha" title="Voltar ao mapa da trilha">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
                 </a>
 
             </div>
