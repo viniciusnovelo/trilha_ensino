@@ -69,25 +69,12 @@
 
                 <div class="flex flex-wrap justify-between items-center gap-4">
 
-                    <div class="flex items-center gap-3">
-                        <img src="/static/curriculo/images/papert-logo.svg" alt="Papert" class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 drop-shadow-lg">
-                        <div class="flex items-center gap-3">
-                        <img src="/static/curriculo/images/papert-logo.svg" alt="Papert" class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 drop-shadow-lg">
-                        <div>
-                        <p class="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">
-                            Área de criação
-                        </p>
-
-                        <h1 class="text-2xl sm:text-3xl font-black text-indigo-300 mt-1">
-                            Estúdio do Professor
-                        </h1>
-
-                        <p class="text-slate-400 mt-1">
-                            Olá,
-                            <strong class="text-white">
-                                {{ user.username }}
-                            </strong>
-                        </p>
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="/static/curriculo/images/papert-logo.svg" alt="Símbolo Papert" class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 drop-shadow-lg">
+                        <div class="min-w-0">
+                            <p class="text-xs uppercase tracking-[0.2em] text-cyan-300/70 font-black">Papert · Área de criação</p>
+                            <h1 class="text-2xl sm:text-3xl font-black text-indigo-300 mt-1">Estúdio do Professor</h1>
+                            <p class="text-slate-400 mt-1">Olá, <strong class="text-white">{{ user.username }}</strong></p>
                         </div>
                     </div>
 
