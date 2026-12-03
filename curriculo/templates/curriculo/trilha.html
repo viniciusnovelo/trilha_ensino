@@ -644,7 +644,7 @@
 .phase-fill{height:100%;background:linear-gradient(90deg,#facc15,#34d399);border-radius:99px;transition:width .35s ease}
 @media(max-width:760px){.game-header{padding:9px 12px}.game-header-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.brand-title{max-width:46vw}.hud{gap:4px}.hud-pill{padding:6px 7px;font-size:10px}}
 
-.papert-brand-logo{width:46px;height:46px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}.papert-brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}.brand{flex-direction:row!important;gap:10px!important;text-align:left!important}.brand-kicker{text-align:left!important}.brand-title{text-align:left!important}@media(max-width:760px){.papert-brand-logo{width:38px;height:38px}.brand{gap:7px!important}}
+.game-header-inner{position:relative}.papert-header-logo{position:absolute;left:0;top:50%;transform:translateY(-50%);width:48px;height:48px;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}.back-link{margin-left:58px}.brand{flex-direction:column!important;align-items:center!important;gap:0!important;text-align:center!important}.brand-kicker,.brand-title{text-align:center!important}@media(max-width:760px){.papert-header-logo{width:38px;height:38px}.back-link{margin-left:42px;padding-left:5px;padding-right:5px}.game-header-main{gap:4px}.brand-title{max-width:34vw}}
 .papert-brand-logo{width:46px;height:46px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}.papert-brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}.brand{flex-direction:row!important;gap:10px!important;text-align:left!important}.brand-kicker,.brand-title{text-align:left!important}@media(max-width:760px){.papert-brand-logo{width:38px;height:38px}.brand{gap:7px!important}}
 </style>
 
@@ -670,12 +670,13 @@
 
     <header class="game-header">
       <div class="game-header-inner">
+        <svg class="papert-header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Símbolo Papert"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><path d="M32 73c13-17 25-13 39-3 10 8 19 5 26-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/><g filter="url(#glow)" fill="none" stroke-width="5"><circle cx="32" cy="73" r="8" stroke="#438cff"/><circle cx="71" cy="70" r="8" stroke="#22c995"/><circle cx="98" cy="42" r="10" stroke="#ffb52e"/></g><path d="m98 35 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffcf5a"/></svg>
         <div class="game-header-main">
           <a href="{% if modo_preview_aluno %}{% url 'editar_trilha' trilha.id %}{% elif papel_efetivo == 'professor' %}{% url 'dashboard_professor' %}{% else %}{% url 'dashboard_aluno' %}{% endif %}" class="back-link">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             {% if modo_preview_aluno %}Voltar ao editor{% else %}Painel{% endif %}
           </a>
-          <div class="brand"><img class="papert-brand-logo" src="/static/curriculo/images/papert-logo.svg" alt="Papert"><div class="papert-brand-copy"><p class="brand-kicker">PAPERT</p><h1 class="brand-title" title="{{ trilha.nome }}">{{ trilha.nome }}</h1></div></div></div>
+          <div class="brand"><p class="brand-kicker">PAPERT · TRILHA DE ENSINO</p><h1 class="brand-title" title="{{ trilha.nome }}">{{ trilha.nome }}</h1></div></div>
           <div class="hud">
             {% if papel_exibicao == 'aluno' and not modo_preview_aluno %}
               {% include 'gamificacao/partials/controle_aparencia.html' %}
