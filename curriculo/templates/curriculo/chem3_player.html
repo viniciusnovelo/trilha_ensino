@@ -306,4 +306,5 @@ function syncSceneButtons(selector,attr,value){$('content').querySelectorAll(sel
 function syncSceneButtons(selector,attr,value){$('content').querySelectorAll(selector).forEach(b=>b.classList.toggle('active',Number(b.getAttribute(attr))===value))}
 function init(){state.data=P;loadSaved();updateProgress();renderNavigation();loadExercise(P.active_id);if(!raf)raf=requestAnimationFrame(animationLoop)}
 window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas()});init();
-</script></div></body></html>
+</script></div>{% include 'gamificacao/partials/navegacao_principal.html' with secao='materias' %}
+</body></html>

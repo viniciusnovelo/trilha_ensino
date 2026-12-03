@@ -228,4 +228,5 @@ function decimalsFrame(ts){if(!state.data)return;if(state.playing){let dt=state.
 function init(){try{state.data=JSON.parse(document.getElementById('math2-data').textContent);updateProgress();renderNavigation();loadExercise(state.data.exercises[0].id);state.raf=requestAnimationFrame(decimalsFrame)}catch(err){$('content').innerHTML='<div class="content-card empty">Não foi possível carregar esta fase. '+safe(err.message)+'</div>'}}
 init();
 </script>
+{% include 'gamificacao/partials/navegacao_principal.html' with secao='materias' %}
 </body></html>
