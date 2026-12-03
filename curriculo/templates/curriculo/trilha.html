@@ -630,17 +630,17 @@
 
     
 /* Cabeçalho do mapa com a mesma composição visual dos players */
-.game-header{position:relative;z-index:30;flex-shrink:0;padding:8px clamp(16px,3vw,40px) 7px;background:rgba(2,6,23,.62);border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(22px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
-.game-header-inner{max-width:none;width:100%;margin:0 auto}
-.game-header-main{min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.game-header{position:relative;z-index:30;flex-shrink:0;box-sizing:border-box;height:83px;min-height:83px;padding:4px clamp(16px,3vw,40px) 3px;background:rgba(2,6,23,.62);border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(22px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
+.game-header-inner{max-width:none;width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+.game-header-main{min-height:42px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
 .back-link{justify-self:start;display:inline-flex;align-items:center;gap:8px;color:rgba(226,232,240,.72);font-weight:800;text-decoration:none;padding:9px 12px;border-radius:12px;white-space:nowrap}
 .brand{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:max-content;max-width:100%;margin:0 auto;text-align:center}
 .brand-kicker{display:block;width:100%;margin:0;text-align:center;font-size:9px;letter-spacing:.3em;font-weight:900;color:rgba(255,255,255,.48);line-height:1.2}
 .brand-title{display:block;width:100%;margin:0;text-align:center;font-size:clamp(19px,2vw,27px);font-weight:1000;color:#facc15;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
 .hud{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
-.phase-progress{max-width:700px;margin:5px auto 0}
-.phase-meta{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.55);font-size:10px;font-weight:850;margin-bottom:5px}
-.phase-track{height:5px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
+.phase-progress{max-width:700px;margin:2px auto 0}
+.phase-meta{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.55);font-size:10px;font-weight:850;margin-bottom:3px}
+.phase-track{height:4px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
 .phase-fill{height:100%;background:linear-gradient(90deg,#facc15,#34d399);border-radius:99px;transition:width .35s ease}
 @media(max-width:760px){.game-header{padding:7px 12px 6px}.game-header-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.brand-title{max-width:46vw}.hud{gap:4px}.hud-pill{padding:6px 7px;font-size:10px}}
 
