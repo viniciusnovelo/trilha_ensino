@@ -630,19 +630,19 @@
 
     
 /* Cabeçalho do mapa com a mesma composição visual dos players */
-.game-header{position:relative;z-index:30;flex-shrink:0;box-sizing:border-box;height:83px;min-height:83px;padding:4px clamp(16px,3vw,40px) 3px;background:rgba(2,6,23,.62);border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(22px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
-.game-header-inner{max-width:none;width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
-.game-header-main{min-height:42px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.game-header{position:relative;z-index:30;flex:0 0 86px;box-sizing:border-box;height:86px;min-height:86px;padding:5px clamp(16px,3vw,40px) 4px;background:rgba(2,6,23,.62);border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(22px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
+.game-header-inner{max-width:none;width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box}
+.game-header-main{height:42px;min-height:42px;flex:0 0 42px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;position:relative}
 .back-link{justify-self:start;display:inline-flex;align-items:center;gap:8px;color:rgba(226,232,240,.72);font-weight:800;text-decoration:none;padding:9px 12px;border-radius:12px;white-space:nowrap}
 .brand{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:max-content;max-width:100%;margin:0 auto;text-align:center}
 .brand-kicker{display:block;width:100%;margin:0;text-align:center;font-size:9px;letter-spacing:.3em;font-weight:900;color:rgba(255,255,255,.48);line-height:1.2}
 .brand-title{display:block;width:100%;margin:0;text-align:center;font-size:clamp(19px,2vw,27px);font-weight:1000;color:#facc15;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
 .hud{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
-.phase-progress{max-width:700px;margin:2px auto 0}
-.phase-meta{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.55);font-size:10px;font-weight:850;margin-bottom:3px}
+.phase-progress{width:min(700px,100%);max-width:700px;min-height:17px;margin:0 auto;flex:0 0 17px;box-sizing:border-box}
+.phase-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:rgba(255,255,255,.55);font-size:9px;line-height:10px;font-weight:850;margin-bottom:2px;white-space:nowrap}
 .phase-track{height:4px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
 .phase-fill{height:100%;background:linear-gradient(90deg,#facc15,#34d399);border-radius:99px;transition:width .35s ease}
-@media(max-width:760px){.game-header{padding:7px 12px 6px}.game-header-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.brand-title{max-width:46vw}.hud{gap:4px}.hud-pill{padding:6px 7px;font-size:10px}}
+@media(max-width:760px){.game-header{flex-basis:82px;height:82px;min-height:82px;padding:4px 12px 3px}.game-header-inner{gap:1px}.game-header-main{height:40px;min-height:40px;flex-basis:40px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.phase-progress{flex-basis:16px;min-height:16px}.phase-meta{font-size:8px;line-height:9px;margin-bottom:2px}.brand-title{max-width:46vw}.hud{gap:4px}.hud-pill{padding:6px 7px;font-size:10px}}
 
 .game-header-inner{position:static}.papert-header-logo{position:absolute;left:clamp(62px,4.5vw,78px);top:50%;transform:translateY(-50%);width:64px;height:64px;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}.game-header .back-link.back-icon-only{position:absolute;left:clamp(10px,1.2vw,20px);top:50%;transform:translateY(-50%);margin:0;padding:0;z-index:2}.game-header .back-link.back-icon-only:hover{transform:translate(-2px,-50%)}.brand{flex-direction:column!important;align-items:center!important;gap:0!important;text-align:center!important}.brand-kicker,.brand-title{text-align:center!important}@media(max-width:760px){.papert-header-logo{left:54px;width:48px;height:48px}.game-header .back-link.back-icon-only{left:8px}.game-header-main{gap:4px}.brand-title{max-width:34vw}}
 /* A marca da trilha permanece centralizada; somente o símbolo fica ancorado à esquerda. */
@@ -679,7 +679,7 @@
           <a href="{% if modo_preview_aluno %}{% url 'editar_trilha' trilha.id %}{% elif papel_efetivo == 'professor' %}{% url 'dashboard_professor' %}{% else %}{% url 'dashboard_aluno' %}{% endif %}" class="back-link back-icon-only" aria-label="{% if modo_preview_aluno %}Voltar ao editor{% else %}Voltar ao painel{% endif %}" title="{% if modo_preview_aluno %}Voltar ao editor{% else %}Voltar ao painel{% endif %}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
           </a>
-          <div class="brand"><p class="brand-kicker">PAPERT · TRILHA DE ENSINO</p><h1 class="brand-title" title="{{ trilha.nome }}">{{ trilha.nome }}</h1></div></div>
+          <div class="brand"><p class="brand-kicker">PAPERT · TRILHA DE ENSINO</p><h1 class="brand-title" title="{{ trilha.nome }}">{{ trilha.nome }}</h1></div>
           <div class="hud">
             {% if papel_exibicao == 'aluno' and not modo_preview_aluno %}
               {% include 'gamificacao/partials/controle_aparencia.html' %}
