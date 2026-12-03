@@ -77,6 +77,25 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 <style>
 .back-icon-only{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(148,163,184,.22);border-radius:13px;background:rgba(15,23,42,.48);color:rgba(226,232,240,.78);transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}.back-icon-only:hover{background:rgba(255,255,255,.10);border-color:rgba(148,163,184,.42);color:#fff;transform:translateX(-2px)}.back-icon-only:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}.back-icon-only svg,.back-arrow-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.back-link.back-icon-only{padding:0;margin-left:0}
 </style>
+
+<style id="papert-logo-size-fix">
+/* Impede que estilos globais de SVG ampliem a marca no cabeçalho do player. */
+.game-header .papert-left-logo{
+  position:absolute!important;left:0!important;top:50%!important;
+  transform:translateY(-50%)!important;display:block!important;
+  width:64px!important;height:64px!important;
+  min-width:64px!important;max-width:64px!important;
+  min-height:64px!important;max-height:64px!important;
+  object-fit:contain!important;flex:none!important;pointer-events:none!important;
+}
+@media(max-width:760px){
+  .game-header .papert-left-logo{
+    width:48px!important;height:48px!important;
+    min-width:48px!important;max-width:48px!important;
+    min-height:48px!important;max-height:48px!important;
+  }
+}
+</style>
 </head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 
