@@ -92,6 +92,18 @@ body.game-menu-open .game-menu-drawer{transform:translateX(0)}
 body.game-menu-open{overflow:hidden}
 @media(max-width:760px){.game-menu-toggle{left:70px;top:13px;width:38px;height:38px}.game-menu-brand svg{width:38px;height:38px}}
 
+
+/* A paisagem aplica position:relative aos filhos diretos do body.
+   O drawer e o backdrop precisam permanecer fixos fora do fluxo. */
+body.has-landscape > .game-menu-backdrop{position:fixed;inset:0;z-index:190}
+body.has-landscape > .game-menu-drawer{position:fixed;inset:0 auto 0 0;z-index:200}
+.game-header{position:sticky}
+.game-header-inner{position:relative}
+.game-header-top{position:relative}
+.game-menu-toggle{position:absolute;left:clamp(108px,9vw,138px);top:50%;transform:translateY(-50%);z-index:65}
+.game-menu-toggle:hover{transform:translateY(calc(-50% - 1px))}
+@media(max-width:760px){.game-menu-toggle{left:70px;top:50%;width:38px;height:38px}}
+
 </style>
 <meta name="application-name" content="Papert">
 
@@ -101,9 +113,6 @@ body.game-menu-open{overflow:hidden}
 </head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 
-<button class="game-menu-toggle" id="gameMenuToggle" type="button" aria-label="Abrir menu de navegação" aria-controls="gameMenuDrawer" aria-expanded="false" title="Abrir menu">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-</button>
 <div class="game-menu-backdrop" id="gameMenuBackdrop" aria-hidden="true"></div>
 <aside class="game-menu-drawer" id="gameMenuDrawer" aria-label="Menu principal" aria-hidden="true">
   <div class="game-menu-brand">
@@ -124,6 +133,10 @@ body.game-menu-open{overflow:hidden}
 <header class="game-header relative z-30">
   <div class="game-header-inner">
     <div class="game-header-top">
+<button class="game-menu-toggle" id="gameMenuToggle" type="button" aria-label="Abrir menu de navegação" aria-controls="gameMenuDrawer" aria-expanded="false" title="Abrir menu">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+
       <a class="back-link back-icon-only" href="{% url 'trilha' fase.modulo.disciplina_id %}" aria-label="Voltar ao mapa da trilha" title="Voltar ao mapa da trilha">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
       </a>
