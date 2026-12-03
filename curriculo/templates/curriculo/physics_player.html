@@ -3,7 +3,7 @@
 <html lang="pt-br">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ fase.titulo }} — Física</title>
+<title>{{ fase.titulo }} — Física · Papert</title>
 <style>
 
 .game-header{position:sticky;top:0;z-index:50;padding:12px clamp(16px,3vw,40px) 10px;background:rgba(2,6,23,.62);border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(22px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
@@ -65,7 +65,9 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 .phase-fill{height:100%;width:0;background:linear-gradient(90deg,#facc15,#34d399);border-radius:99px;transition:width .35s ease}
 @media(max-width:760px){.game-header{padding:9px 12px}.game-header-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.brand-title{max-width:46vw}.hud{gap:4px}.hud-pill{padding:6px 7px;font-size:10px}.phase-progress{margin-top:10px}}
 
+.papert-brand-logo{width:46px;height:46px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}.papert-brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}.brand{flex-direction:row!important;gap:10px!important;text-align:left!important}.brand-kicker,.brand-title{text-align:left!important}@media(max-width:760px){.papert-brand-logo{width:38px;height:38px}.brand{gap:7px!important}}
 </style>
+<link rel="icon" type="image/svg+xml" href="/static/curriculo/images/papert-logo.svg"><meta name="application-name" content="Papert">
 </head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 {% include 'gamificacao/partials/paisagem_animada.html' %}
@@ -76,10 +78,7 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
         <span>Painel</span>
       </a>
-      <div class="brand">
-        <p class="brand-kicker">TRILHA</p>
-        <h1 class="brand-title">{{ fase.modulo.disciplina.nome }}</h1>
-      </div>
+      <div class="brand"><img class="papert-brand-logo" src="/static/curriculo/images/papert-logo.svg" alt="Papert"><div class="papert-brand-copy"><p class="brand-kicker">PAPERT</p><h1 class="brand-title">{{ fase.modulo.disciplina.nome }}</h1></div></div>
       <div class="hud">
         {% if papel_efetivo == 'aluno' %}
           {% include 'gamificacao/partials/controle_aparencia.html' %}
