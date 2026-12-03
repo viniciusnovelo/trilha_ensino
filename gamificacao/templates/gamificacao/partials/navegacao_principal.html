@@ -1,0 +1,40 @@
+<style>
+/* Navegação responsiva Papert: trilho lateral no desktop e dock no celular */
+.papert-nav-rail{position:fixed;inset:0 auto 0 0;z-index:80;width:220px;padding:24px 14px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(7,13,29,.97),rgba(8,15,32,.94));border-right:1px solid rgba(148,163,184,.15);backdrop-filter:blur(20px)}
+.papert-nav-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 25px;margin-bottom:18px;border-bottom:1px solid rgba(148,163,184,.12)}
+.papert-nav-brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.18);font-size:23px}
+.papert-nav-brand-copy{min-width:0}.papert-nav-brand-copy strong{display:block;font-size:14px;letter-spacing:.12em;color:#e2e8f0}.papert-nav-brand-copy span{display:block;margin-top:3px;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(148,163,184,.58)}
+.papert-nav-links{display:grid;gap:7px}
+.papert-nav-link{display:flex;align-items:center;gap:13px;min-height:48px;padding:0 13px;border:1px solid transparent;border-radius:13px;color:rgba(203,213,225,.68);font-size:13px;font-weight:800;text-decoration:none;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.papert-nav-link svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.papert-nav-link:hover{color:#fff;background:rgba(148,163,184,.08)}
+.papert-nav-link.is-active{color:#dbeafe;background:linear-gradient(100deg,rgba(34,211,238,.13),rgba(99,102,241,.10));border-color:rgba(103,232,249,.2);box-shadow:inset 3px 0 #38bdf8}
+.papert-nav-foot{margin-top:auto;padding:13px 10px 2px;border-top:1px solid rgba(148,163,184,.12);color:rgba(148,163,184,.48);font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.papert-mobile-dock{display:none}
+@media(max-width:767px){
+ body{padding-left:0!important;padding-bottom:5.6rem!important}
+ .papert-nav-rail{display:none}
+ .papert-mobile-dock{position:fixed;z-index:90;left:.65rem;right:.65rem;bottom:max(.55rem,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px;border:1px solid rgba(148,163,184,.2);border-radius:19px;background:rgba(8,13,27,.95);box-shadow:0 12px 36px rgba(0,0,0,.5);backdrop-filter:blur(20px)}
+ .papert-mobile-dock .papert-nav-link{min-width:0;min-height:52px;padding:5px 2px;display:flex;flex-direction:column;justify-content:center;gap:4px;border-radius:12px;font-size:10px}
+ .papert-mobile-dock .papert-nav-link svg{width:19px;height:19px}
+ .papert-mobile-dock .papert-nav-link.is-active{box-shadow:inset 0 2px #38bdf8}
+}
+@media(min-width:768px){body{padding-left:220px!important}}
+@media(prefers-reduced-motion:reduce){.papert-nav-link{transition:none}}
+</style>
+<nav class="papert-nav-rail" aria-label="Navegação principal">
+ <div class="papert-nav-brand"><div class="papert-nav-brand-mark" aria-hidden="true">📘</div><div class="papert-nav-brand-copy"><strong>PAPERT</strong><span>Trilha de Ensino</span></div></div>
+ <div class="papert-nav-links">
+  <a href="{% url 'dashboard_aluno' %}#inicio" class="papert-nav-link {% if secao == 'inicio' %}is-active{% endif %}" {% if secao == 'inicio' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+  <a href="{% url 'dashboard_aluno' %}#materias" class="papert-nav-link {% if secao == 'materias' %}is-active{% endif %}" {% if secao == 'materias' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h6"/></svg><span>Matérias</span></a>
+  <a href="{% url 'loja' %}" class="papert-nav-link {% if secao == 'loja' %}is-active{% endif %}" {% if secao == 'loja' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-1.5 12h-15z"/><path d="M8 8a4 4 0 0 1 8 0M9 12v.01M15 12v.01"/></svg><span>Loja</span></a>
+  <a href="{% url 'perfil_gamificacao' %}" class="papert-nav-link {% if secao == 'perfil' %}is-active{% endif %}" {% if secao == 'perfil' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Perfil</span></a>
+ </div>
+ <div class="papert-nav-foot">Aprender · Jogar · Evoluir</div>
+</nav>
+<nav class="papert-mobile-dock" aria-label="Navegação principal">
+ <a href="{% url 'dashboard_aluno' %}#inicio" class="papert-nav-link {% if secao == 'inicio' %}is-active{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+ <a href="{% url 'dashboard_aluno' %}#materias" class="papert-nav-link {% if secao == 'materias' %}is-active{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h6"/></svg><span>Matérias</span></a>
+ <a href="{% url 'loja' %}" class="papert-nav-link {% if secao == 'loja' %}is-active{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-1.5 12h-15z"/><path d="M8 8a4 4 0 0 1 8 0M9 12v.01M15 12v.01"/></svg><span>Loja</span></a>
+ <a href="{% url 'perfil_gamificacao' %}" class="papert-nav-link {% if secao == 'perfil' %}is-active{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Perfil</span></a>
+</nav>
