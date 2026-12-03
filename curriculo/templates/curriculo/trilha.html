@@ -127,8 +127,8 @@
             min-height:36px;
             padding:8px 11px;
             border-radius:11px;
-            background:rgba(2,6,23,.55);
-            border:1px solid rgba(255,255,255,.12);
+            background:rgba(15,23,42,.78);
+            border:1px solid rgba(255,255,255,.14);
             font-size:11px;
             line-height:1;
             font-weight:900;
@@ -723,14 +723,14 @@
               {% include 'gamificacao/partials/controle_aparencia.html' %}
               {% include 'gamificacao/partials/seletor_tema.html' with tema_atual=perfil.tema_fundo %}
               {% if modo_teste_ativo %}<span class="hud-pill test">🧪 TESTE</span>{% endif %}
-              <span class="hud-pill xp">✦ Nv. {{ perfil.nivel }}</span>
-              <span class="hud-pill coins">◎ {{ perfil.moedas }}</span>
-              <span class="hud-pill lives">♡ {{ perfil.vidas }}</span>
+              <span class="hud-pill xp">NÍVEL {{ perfil.nivel }}</span>
+              <span class="hud-pill coins">🪙 {{ perfil.moedas }}</span>
+              <span class="hud-pill lives">❤️ {{ perfil.vidas }}</span>
             {% elif modo_preview_aluno %}
               <span class="hud-pill teacher">Prévia do aluno</span>
-              <span class="hud-pill xp">✦ Nv. {{ perfil.nivel }}</span>
-              <span class="hud-pill coins">◎ {{ perfil.moedas }}</span>
-              <span class="hud-pill lives">♡ {{ perfil.vidas }}</span>
+              <span class="hud-pill xp">NÍVEL {{ perfil.nivel }}</span>
+              <span class="hud-pill coins">🪙 {{ perfil.moedas }}</span>
+              <span class="hud-pill lives">❤️ {{ perfil.vidas }}</span>
             {% else %}
               <span class="hud-pill teacher">Professor</span>
             {% endif %}
