@@ -194,9 +194,31 @@
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration = reducedMotion ? 850 : 1750;
 
+  window.papertReplayMissionIntro = () => {
+    const currentQuestion = firstText(['#exercise-title']) || question || 'Prepare-se para o próximo desafio.';
+    const currentPrompt = firstText(['#prompt']) || description;
+    overlay.querySelector('.mission-title').textContent = currentQuestion || currentPrompt;
+    overlay.classList.remove('is-leaving');
+    overlay.style.display = 'grid';
+    const oldProgress = overlay.querySelector('.mission-progress-fill');
+    if (oldProgress) {
+      const newProgress = oldProgress.cloneNode(false);
+      oldProgress.replaceWith(newProgress);
+    }
+    return new Promise(resolve => {
+      window.setTimeout(() => {
+        overlay.classList.add('is-leaving');
+        window.setTimeout(() => {
+          overlay.style.display = 'none';
+          resolve();
+        }, 420);
+      }, duration);
+    });
+  };
+
   window.setTimeout(() => {
     overlay.classList.add('is-leaving');
-    window.setTimeout(() => overlay.remove(), 420);
+    window.setTimeout(() => { overlay.style.display = 'none'; }, 420);
   }, duration);
 })();
 </script>
