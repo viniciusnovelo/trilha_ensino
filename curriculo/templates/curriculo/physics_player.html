@@ -130,7 +130,17 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
  .game-header .game-header-top>.hud{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;justify-content:center!important}
 }
 
-</style></head>
+</style><style>
+/* Bloqueio acolhedor quando o aluno fica sem corações */
+.life-lock-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(3,8,18,.78);backdrop-filter:blur(9px)}
+.life-lock-card{width:min(100%,460px);padding:28px;border:1px solid rgba(251,113,133,.42);border-radius:22px;background:linear-gradient(145deg,#251b2a,#17263b);box-shadow:0 28px 90px #0009;text-align:center}
+.life-lock-icon{font-size:38px;margin-bottom:10px}
+.life-lock-card h2{margin:0 0 10px;color:#fda4af;font-size:23px}
+.life-lock-card p{margin:0 0 20px;color:#d8e2ef;line-height:1.6}
+.life-lock-card a{display:inline-flex;justify-content:center;padding:12px 18px;border-radius:11px;background:#fda4af;color:#321824;font-weight:900;text-decoration:none}
+.feedback-life-loss{padding:8px 10px;border-radius:9px;background:rgba(251,113,133,.13);color:#fda4af;font-size:13px;font-weight:900}
+</style>
+</head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 
 
@@ -181,6 +191,14 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
    <p class="muted" style="font-size:12px;margin-top:18px">Ajuste os parâmetros da simulação antes de responder. Os valores utilizados serão guardados no histórico.</p>
   </section>
  </main>
+</div>
+<div id="lifeLock" class="life-lock-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lifeLockTitle">
+ <section class="life-lock-card">
+  <div class="life-lock-icon" aria-hidden="true">💔</div>
+  <h2 id="lifeLockTitle">Seus corações acabaram</h2>
+  <p>Você usou seu último coração nesta tentativa. Para continuar sua jornada, volte à trilha. Seus corações se recuperam com o tempo — você também pode consultar a loja.</p>
+  <a id="lifeLockTrail" href="{{ player_payload.trail_url }}">Voltar à trilha</a>
+ </section>
 </div>
 {{ player_payload|json_script:"physics-data" }}
 <script>
@@ -498,9 +516,10 @@ default:txt('Experimento visual',cx,150,18,'#52647d',800,'center');txt('Os contr
   updateReadouts();$('playBtn').textContent='Ⅱ Pausar';resizeCanvas();
  }
  function updateReadouts(){const q=questions[index];$('readouts').innerHTML='';if(!q.simulation.show_live_readouts)return;q.simulation.parameters.forEach(p=>{const s=document.createElement('span');s.className='readout';s.textContent=`${p.label}: ${currentParams[p.key]} ${p.unit}`;$('readouts').appendChild(s)})}
- function renderFeedback(result){const q=questions[index];const card=$('feedback');card.innerHTML='';card.className='feedback feedback-card '+(result.correct?'good':'bad');const title=document.createElement('strong');title.textContent=result.correct?'Resposta correta!':'Ainda não foi dessa vez';card.appendChild(title);const message=document.createElement('p');message.textContent=result.correct?(result.solution||result.feedback||'Resposta correta.'): (result.hint||'Ajuste sua resposta e tente novamente.');card.appendChild(message);if(result.correct&&result.expected_display!==null&&result.expected_display!==undefined){const expected=document.createElement('p');expected.textContent='Resultado calculado: '+fmt(result.expected_display)+' '+(result.unit||'');card.appendChild(expected)}if(!result.correct){const retry=document.createElement('button');retry.type='button';retry.className='feedback-action';retry.textContent='Tentar novamente';retry.onclick=()=>{answered=false;$('submit').disabled=false;document.querySelectorAll('.choice').forEach(button=>{button.disabled=false;button.classList.remove('selected')});selected=null;if(q.type==='numeric')$('numeric-value').value='';$('feedback').classList.add('hidden');$('submit').focus()};card.appendChild(retry)}}
+ function showNoLivesModal(){const modal=$('lifeLock');if(modal){modal.classList.remove('hidden');const link=$('lifeLockTrail');if(link)link.focus()}}
+ function renderFeedback(result){const q=questions[index];const card=$('feedback');card.innerHTML='';card.className='feedback feedback-card '+(result.correct?'good':'bad');const title=document.createElement('strong');title.textContent=result.correct?'Resposta correta!':'Ainda não foi dessa vez';card.appendChild(title);const message=document.createElement('p');message.textContent=result.correct?(result.solution||result.feedback||'Resposta correta.'): (result.hint||'Ajuste sua resposta e tente novamente.');card.appendChild(message);if(result.vida_perdida){const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(result.vidas||0)+' restante(s)';card.appendChild(loss)}if(result.correct&&result.expected_display!==null&&result.expected_display!==undefined){const expected=document.createElement('p');expected.textContent='Resultado calculado: '+fmt(result.expected_display)+' '+(result.unit||'');card.appendChild(expected)}if(!result.correct){if(Number(result.vidas)>0){const retry=document.createElement('button');retry.type='button';retry.className='feedback-action';retry.textContent='Tentar novamente';retry.onclick=()=>{answered=false;$('submit').disabled=false;document.querySelectorAll('.choice').forEach(button=>{button.disabled=false;button.classList.remove('selected')});selected=null;if(q.type==='numeric')$('numeric-value').value='';$('feedback').classList.add('hidden');$('submit').focus()};card.appendChild(retry)}else{showNoLivesModal()}}}
  async function sendAnswer(){const q=questions[index];if(answered)return;let body={questao_id:q.id,parameters:currentParams,request_key:requestKey};if(q.type==='choice'){if(!selected){alert('Selecione uma alternativa.');return}body.opcao_id=selected}else{const val=$('numeric-value').value;if(val===''){alert('Informe um valor.');return}body.valor=Number(val)}
-  const response=await fetch(`/fisica/fase/${data.phase.id}/verificar-resposta/`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(body)});const result=await response.json();if(!response.ok){alert(result.error||'Não foi possível validar a resposta.');return}requestKey=newRequestKey();answered=true;$('submit').disabled=true;document.querySelectorAll('.choice').forEach(x=>x.disabled=true);applyLifeState(result);renderFeedback(result);$('hint').classList.add('hidden');$('next').classList.toggle('hidden',!result.correct||index===questions.length-1);$('finish').classList.toggle('hidden',!result.correct||index!==questions.length-1);
+  const response=await fetch(`/fisica/fase/${data.phase.id}/verificar-resposta/`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(body)});const result=await response.json();if(!response.ok){if(response.status===409&&result.vidas!==undefined){applyLifeState(result);showNoLivesModal();return}alert(result.error||'Não foi possível validar a resposta.');return}requestKey=newRequestKey();answered=true;$('submit').disabled=true;document.querySelectorAll('.choice').forEach(x=>x.disabled=true);applyLifeState(result);renderFeedback(result);$('hint').classList.add('hidden');$('next').classList.toggle('hidden',!result.correct||index===questions.length-1);$('finish').classList.toggle('hidden',!result.correct||index!==questions.length-1);
  }
  function getCookie(name){const value=`; ${document.cookie}`;const parts=value.split(`; ${name}=`);return parts.length===2?decodeURIComponent(parts.pop().split(';').shift()):''}
  $('playBtn').onclick=()=>{state.playing=!state.playing;$('playBtn').textContent=state.playing?'Ⅱ Pausar':'▶ Continuar'};
