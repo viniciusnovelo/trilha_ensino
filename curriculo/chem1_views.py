@@ -149,7 +149,7 @@ def chem1_finish_phase(request,fase_id):
     attempt=get_object_or_404(TentativaFase.objects.select_for_update(),pk=aid,perfil__usuario=request.user,fase=fase)
     if attempt.finalizada_em: return JsonResponse({'status':'ok','aprovado':attempt.aprovado,'moedas_ganhas':attempt.moedas_ganhas,'xp_ganho':attempt.xp_ganho})
     answers=list(attempt.respostas.select_related('questao').all()); correct=sum(a.correta for a in answers); approved=len(answers)==1 and correct==1; percent=Decimal(correct*100)
-    xp=int(answers[0].questao.dados_dinamicos.get('completion',{}).get('xp',fase.xp_recompensa)) if approved else 0
+    xp=int(answers[0].questao.dados_dinamicos.get('completion',{}).get('xp') or fase.xp_recompensa or 30) if approved and answers else 0
     attempt.acertos=correct; attempt.erros=max(0,len(answers)-correct); attempt.aproveitamento=percent; attempt.aprovado=approved; attempt.xp_ganho=xp; attempt.finalizada_em=timezone.now()
     attempt.save(update_fields=['acertos','erros','aproveitamento','aprovado','xp_ganho','finalizada_em'])
     coins=conceder_moedas_por_questao(attempt,answers) if approved else 0
