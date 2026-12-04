@@ -397,7 +397,7 @@ function m3DrawBarField(x,y,magnetW=110,ampBase=42,t=0){
 function m3DrawGalvanometer(x,y,deflection){
   m3Circle(x,y,31,'#fff','#8fa3bd',2);ctx.save();ctx.beginPath();ctx.arc(x,y,23,Math.PI*1.12,Math.PI*1.88);ctx.strokeStyle='#c1cede';ctx.lineWidth=3;ctx.stroke();for(let i=-2;i<=2;i++){const a=-Math.PI/2+i*.45;m3Line(x+19*Math.cos(a),y+19*Math.sin(a),x+24*Math.cos(a),y+24*Math.sin(a),'#8498b3',1.5)}m3Arrow(x,y,x+20*Math.sin(deflection),y-20*Math.cos(deflection),'#d95d67',2.5);m3Txt('G',x,y+43,10,'#52647d',850,'center');ctx.restore()
 }
-function m3DrawBulb(x,y,power){m3Circle(x,y,35,'#fff2c9','#d6a23d',3);m3Circle(x,y,13,'#f4c04e');m3Line(x-20,y-20,x+20,y+20,'#d19a2e',2);m3Line(x-20,y+20,x+20,y-20,'#d19a2e',2);m3Txt(`${fmt(power,1)} W`,x,y+58,12,'#a66b12',850,'center')}
+function m3DrawBulb(x,y,power){m3Circle(x,y,35,'#fff2c9','#d6a23d',3);m3Circle(x,y,13,'#f4c04e');m3Line(x-20,y-20,x+20,y+20,'#d19a2e',2);m3Line(x-20,y+20,x+20,y-20,'#d19a2e',2);m3Txt('Lâmpada resistiva',x,y+58,11,'#a66b12',850,'center')}
 function m3DrawCoil(cx,cy,scale=1){
   ctx.save();ctx.shadowColor='#c57a3555';ctx.shadowBlur=7;ctx.strokeStyle='#b96d32';ctx.lineWidth=5;
   for(let i=0;i<11;i++){const x=cx-66*scale+i*13.2*scale;ctx.beginPath();ctx.ellipse(x,cy,9*scale,48*scale,0,0,Math.PI*2);ctx.stroke()}
