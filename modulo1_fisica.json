@@ -624,7 +624,7 @@
       "context": "Dois carrinhos recebem forças horizontais de mesma intensidade, mas têm massas diferentes. O estudante compara a resposta de cada carrinho.",
       "simulation": {
         "scene": "compare_acceleration",
-        "description": "Os dois carrinhos partem lado a lado; setas e medidores mostram acelerações diferentes.",
+        "description": "Os dois carrinhos partem lado a lado; setas e deslocamentos permitem comparar seus movimentos.",
         "parameters": [
           {
             "key": "F",
