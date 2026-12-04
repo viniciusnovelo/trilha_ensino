@@ -112,7 +112,7 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 .papert-finish-card{background:radial-gradient(ellipse at 50% 0%,rgba(250,204,21,.19),transparent 55%),linear-gradient(145deg,#302719,#111827 72%)}
 .papert-finish-emblem{color:#422006;background:linear-gradient(145deg,#fef3c7,#fbbf24);box-shadow:0 0 0 9px rgba(250,204,21,.10),0 12px 34px rgba(245,158,11,.2)}
 .papert-finish-card .papert-reward-kicker{color:#fcd34d}
-.papert-reward-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 22px}
+.papert-reward-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 22px}
 .papert-reward-stats>div{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 6px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.06)}
 .papert-reward-stats span{font-size:21px}
 .papert-reward-stats strong{font-size:clamp(19px,4vw,26px);font-weight:1000;color:#fde68a}
@@ -269,7 +269,7 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
   <div class="papert-reward-stats">
    <div><span>⚡</span><strong id="phaseRewardXp">+0</strong><small>XP recebido</small></div>
    <div><span>🪙</span><strong id="phaseRewardCoins">+0</strong><small>Moedas recebidas</small></div>
-   <div><span>🎯</span><strong id="phaseRewardAccuracy">0%</strong><small>Aproveitamento</small></div>
+   
   </div>
   <button type="button" class="papert-reward-button" id="phaseRewardContinue">Continuar jornada</button>
  </section>
@@ -620,7 +620,7 @@ default:txt('Experimento visual',cx,150,18,'#52647d',800,'center');txt('Os contr
  $('resetBtn').onclick=()=>{state.time=0;current().simulation.parameters.forEach(p=>{currentParams[p.key]=p.value;const input=document.querySelector('[data-param-key="'+p.key+'"]');if(input)input.value=p.value;const label=input?.parentElement.querySelector('[data-value]');if(label)label.textContent=p.value+' '+p.unit});state.params={...currentParams};updateReadouts();state.playing=false;$('playBtn').textContent='▶ Continuar';drawCurrent()};
  window.addEventListener('resize',resizeCanvas);
  $('submit').onclick=sendAnswer;$('next').onclick=()=>{index++;render()};$('hint').onclick=()=>{const q=questions[index];$('feedback').className='feedback';$('feedback').textContent='Dica: '+q.hint};
- $('finish').onclick=async()=>{const button=$('finish');button.disabled=true;try{const r=await fetch(`/fisica/fase/${data.phase.id}/finalizar/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});const result=await r.json();if(!r.ok){alert(result.error||'Erro ao finalizar');button.disabled=false;return}if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(result.moedas_ganhas||0));$('feedback').classList.add('hidden');$('finish').classList.add('hidden');$('phaseRewardEmblem').textContent=result.aprovado?'🏆':'🎯';$('phaseRewardKicker').textContent=result.aprovado?'MISSÃO CONCLUÍDA':'FASE FINALIZADA';$('phaseRewardTitle').textContent=result.aprovado?'Você conseguiu!':'Boa tentativa!';$('phaseRewardSubtitle').textContent=result.aprovado?'Você concluiu esta fase com sucesso. Continue sua jornada!':'Você terminou esta tentativa. São necessários pelo menos 60% para aprovar a fase.';$('phaseRewardXp').textContent='+'+Number(result.xp_ganho||0);$('phaseRewardCoins').textContent='+'+Number(result.moedas_ganhas||0);$('phaseRewardAccuracy').textContent=Math.round(Number(result.aproveitamento)||0)+'%';showPhaseReward();if(result.aprovado)$('nextExercise').classList.remove('hidden');}catch(error){alert('Não foi possível finalizar a fase. Tente novamente.');button.disabled=false}};
+ $('finish').onclick=async()=>{const button=$('finish');button.disabled=true;try{const r=await fetch(`/fisica/fase/${data.phase.id}/finalizar/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});const result=await r.json();if(!r.ok){alert(result.error||'Erro ao finalizar');button.disabled=false;return}if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(result.moedas_ganhas||0));$('feedback').classList.add('hidden');$('finish').classList.add('hidden');$('phaseRewardEmblem').textContent=result.aprovado?'🏆':'🎯';$('phaseRewardKicker').textContent=result.aprovado?'MISSÃO CONCLUÍDA':'FASE FINALIZADA';$('phaseRewardTitle').textContent=result.aprovado?'Você conseguiu!':'Boa tentativa!';$('phaseRewardSubtitle').textContent=result.aprovado?'Você concluiu esta fase com sucesso. Continue sua jornada!':'Você terminou esta tentativa. São necessários pelo menos 60% para aprovar a fase.';$('phaseRewardXp').textContent='+'+Number(result.xp_ganho||0);$('phaseRewardCoins').textContent='+'+Number(result.moedas_ganhas||0);showPhaseReward();if(result.aprovado)$('nextExercise').classList.remove('hidden');}catch(error){alert('Não foi possível finalizar a fase. Tente novamente.');button.disabled=false}};
  render();
  state.raf=requestAnimationFrame(frame);
 })();
