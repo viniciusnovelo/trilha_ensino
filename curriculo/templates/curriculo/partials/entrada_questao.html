@@ -164,8 +164,9 @@
     'header h1'
   ]) || titleSubject || 'TRILHA DE ENSINO';
   const phase = firstText([
+    '.phase-name',
+    '#phaseName',
     '.phase-chip',
-    '.phase-meta',
     '.phase-label',
     '.game-header .phase-name'
   ]) || 'NOVA FASE';
