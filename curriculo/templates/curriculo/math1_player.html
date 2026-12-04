@@ -229,6 +229,7 @@ body{background:radial-gradient(circle at top,var(--page-glow),var(--page) 58%);
 <script>
 const $=id=>document.getElementById(id);let solutionText = '';
 function newRequestKey(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+const isStudent="{{ papel_efetivo }}"==="aluno";
 const state={data:null,currentId:null,params:{},selectedChoice:null,playing:true,time:0,lastFrame:0,speed:1,completed:new Set(),xp:0,raf:0,requestKey:newRequestKey()};
 const colors={blue:'#3978e8',cyan:'#24b8c7',green:'#159b78',amber:'#e6a23c',red:'#d95d67',ink:'#26364f',muted:'#7d8ba0',grid:'#e9eef5',pale:'#f0f5fc'};
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -281,7 +282,7 @@ async function checkAnswer(e){
   const result=await response.json();
   if(!response.ok){
    if(result.vidas!==undefined)applyLifeState(result);
-   if(response.status===409&&Number(result.vidas)===0)document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',hint:'Aguarde a recuperação de uma vida para continuar.',lives:0,maxLives:result.vidas_maximas||5}}));
+   if(response.status===409&&Number(result.vidas)===0)document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',hint:'Aguarde a recuperação de uma vida para continuar.',lives:0,maxLives:result.vidas_maximas||5,vidaPerdida:false,lockWhenEmpty:isStudent}}));
    else toast(result.error||'Não foi possível validar a resposta.');
    button.disabled=false;button.textContent='Responder';return;
   }
@@ -296,7 +297,7 @@ async function checkAnswer(e){
    button.textContent='Resposta registrada';
    document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{
     message:'Resposta incorreta.',hint:result.hint||result.feedback||'Revise o desafio e tente novamente.',
-    lives:result.vidas,maxLives:result.vidas_maximas||5,
+    lives:result.vidas,maxLives:result.vidas_maximas||5,vidaPerdida:Boolean(result.vida_perdida),lockWhenEmpty:isStudent,
     retry:async()=>{
      await (window.papertReplayMissionIntro?.()||Promise.resolve());
      state.requestKey=newRequestKey();state.selectedChoice=null;
@@ -426,12 +427,20 @@ init();
  function open(el){if(el.parentElement!==document.body)document.body.appendChild(el);el.classList.remove('hidden');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';el.querySelector('button,a')?.focus()}
  function close(el){el.classList.add('hidden');el.setAttribute('aria-hidden','true');if([overlay,correct,phase,lock].every(x=>x.classList.contains('hidden')))document.body.style.overflow=''}
  function showLoss(){open(overlay);clearTimeout(lossTimer);lossTimer=setTimeout(()=>close(overlay),3000)}
- function showLock(){const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
+ function showLock(){open(lock)}
  document.addEventListener('papert:answer-wrong',event=>{
-  const detail=event.detail||{};retryAction=detail.retry||null;showLoss();
+  const detail=event.detail||{};retryAction=detail.retry||null;
+  if(detail.vidaPerdida!==false)showLoss();
   setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
-   if(detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){const hearts=document.createElement('div');hearts.className='feedback-hearts';const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(detail.lives)+' de '+(detail.maxLives||5)+' corações restantes');for(let i=1;i<=Number(detail.maxLives||5);i++){const heart=document.createElement('span');heart.className=i<=Number(detail.lives)?'is-full':'is-empty';heart.textContent=i<=Number(detail.lives)?'♥':'♡';if(i===Number(detail.lives)+1)heart.classList.add('is-losing');icons.appendChild(heart)}hearts.appendChild(icons);feedback.appendChild(hearts);const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(detail.lives||0)+' restante(s)';feedback.appendChild(loss)}
-   if(Number(detail.lives)<=0){showLock();return}
+   if(detail.vidaPerdida===true&&detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){
+    const hearts=document.createElement('div');hearts.className='feedback-hearts';
+    const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);
+    const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(detail.lives)+' de '+(detail.maxLives||5)+' corações restantes');
+    for(let i=1;i<=Number(detail.maxLives||5);i++){const heart=document.createElement('span');heart.className=i<=Number(detail.lives)?'is-full':'is-empty';heart.textContent=i<=Number(detail.lives)?'♥':'♡';if(i===Number(detail.lives)+1)heart.classList.add('is-losing');icons.appendChild(heart)}
+    hearts.appendChild(icons);feedback.appendChild(hearts);
+    const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(detail.lives||0)+' restante(s)';feedback.appendChild(loss);
+   }
+   if(Number(detail.lives)<=0&&detail.lockWhenEmpty){showLock();return}
    if(retryAction&&!feedback.querySelector('.feedback-action')){const button=document.createElement('button');button.type='button';button.className='feedback-action';button.textContent='Tentar novamente';button.onclick=()=>{const action=retryAction;retryAction=null;close(lock);feedback.classList.add('hidden');action()};feedback.appendChild(button)}
   },80);
  });
