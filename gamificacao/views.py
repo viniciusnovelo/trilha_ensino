@@ -159,6 +159,7 @@ def loja(request):
         'gamificacao/loja.html',
         {
             'perfil': perfil,
+            'estado_vidas': estado_vidas(perfil),
             'itens': itens,
             'tema_aplicado': perfil.tema_fundo,
         },
@@ -253,6 +254,7 @@ def perfil_gamificacao(request):
         'gamificacao/perfil.html',
         {
             'perfil': perfil,
+            'estado_vidas': estado_vidas(perfil),
             'tema_aplicado': perfil.tema_fundo,
         },
     )
