@@ -13,12 +13,26 @@
 .papert-reward-stats strong{font-size:27px;font-weight:1000;color:#fde68a}
 .papert-reward-stats small{font-size:10px;color:#cbd5e1;font-weight:750}
 .papert-reward-button{width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:13px;color:#102018;background:linear-gradient(100deg,#86efac,#4ade80);font-size:14px;font-weight:950;cursor:pointer;box-shadow:0 8px 24px rgba(34,197,94,.2);transition:transform .18s,filter .18s}
+.papert-wrong-emblem{color:#7f1d1d;background:linear-gradient(145deg,#fee2e2,#fb7185);box-shadow:0 0 0 9px rgba(251,113,133,.1)}
+.papert-wrong-kicker{color:#fda4af}
+.papert-wrong-button{color:#2b1115;background:linear-gradient(100deg,#fecdd3,#fb7185);box-shadow:0 8px 24px rgba(244,63,94,.2)}
 .papert-reward-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
 @keyframes papert-reward-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes papert-reward-pop{0%{opacity:0;transform:scale(.45) rotate(-18deg)}75%{opacity:1;transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
 @media(max-width:480px){.papert-reward-card{padding:29px 19px 21px;border-radius:21px}}
 @media(prefers-reduced-motion:reduce){.papert-reward-card,.papert-reward-emblem{animation:none!important}.papert-reward-button{transition:none}}
 </style>
+<div id="papertWrongReward" class="papert-reward-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="papertWrongTitle">
+ <section class="papert-reward-card papert-wrong-card">
+  <div class="papert-reward-emblem papert-wrong-emblem" aria-hidden="true">💔</div>
+  <p class="papert-reward-kicker papert-wrong-kicker">NÃO DESISTA!</p>
+  <h2 id="papertWrongTitle">Quase lá!</h2>
+  <p class="papert-reward-subtitle" id="papertWrongMessage">Não foi dessa vez. Leia a dica e tente novamente.</p>
+  <div class="papert-reward-pending"><div><span class="papert-reward-token">💡</span><strong>Dica para tentar novamente</strong></div><div><span class="papert-reward-token">❤️</span><strong id="papertWrongLives">Vidas restantes</strong></div></div>
+  <p id="papertWrongHint" class="papert-reward-subtitle" style="margin-top:0"></p>
+  <button type="button" class="papert-reward-button papert-wrong-button" id="papertWrongRetry">Tentar novamente</button>
+ </section>
+</div>
 <div id="papertCorrectReward" class="papert-reward-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="papertCorrectTitle">
  <section class="papert-reward-card">
   <div class="papert-reward-emblem" aria-hidden="true">✓</div>
@@ -41,11 +55,13 @@
 </div>
 <script>
 (()=>{
- const first=document.getElementById('papertCorrectReward'),second=document.getElementById('papertPhaseReward');
- if(!first||!second)return;
- let nextButton=null;
- const close=el=>{el.hidden=true;if(first.hidden&&second.hidden)document.body.style.overflow=''};
+ const first=document.getElementById('papertCorrectReward'),second=document.getElementById('papertPhaseReward'),wrong=document.getElementById('papertWrongReward');
+ if(!first||!second||!wrong)return;
+ let nextButton=null,retryAction=null;
+ const close=el=>{el.hidden=true;if(first.hidden&&second.hidden&&wrong.hidden)document.body.style.overflow=''};
  const open=el=>{el.hidden=false;document.body.style.overflow='hidden';el.querySelector('button')?.focus()};
+ document.addEventListener('papert:answer-wrong',event=>{const data=event.detail||{};retryAction=data.retry||null;document.getElementById('papertWrongMessage').textContent=data.message||'Não foi dessa vez. Leia a dica e tente novamente.';document.getElementById('papertWrongHint').textContent=data.hint||'Revise o desafio e tente outra vez.';document.getElementById('papertWrongLives').textContent=data.lives===undefined?'':Number(data.lives)+' vida(s) restante(s)';const button=document.getElementById('papertWrongRetry');button.textContent=data.lives===0?'Aguardar vidas':'Tentar novamente';button.disabled=data.lives===0||!retryAction;open(wrong);});
+ document.getElementById('papertWrongRetry').addEventListener('click',()=>{if(!retryAction)return;const action=retryAction;retryAction=null;close(wrong);action();});
  document.addEventListener('papert:phase-completed',event=>{
   const data=event.detail||{};
   document.getElementById('papertRewardXp').textContent='+'+Number(data.xp||0);
@@ -60,7 +76,8 @@
   if(button&&!button.disabled&&button.offsetParent!==null)button.click();
  });
  document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!first.hidden){close(first)}
+  if(event.key==='Escape'&&!wrong.hidden){close(wrong)}
+  else if(event.key==='Escape'&&!first.hidden){close(first)}
   else if(event.key==='Escape'&&!second.hidden){close(second)}
  });
 })();
