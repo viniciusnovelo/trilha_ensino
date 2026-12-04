@@ -226,6 +226,7 @@ async function checkAnswer(e){
    const finish=await fetch(endpoint+'finalizar/',{method:'POST',headers:{'X-CSRFToken':decodeURIComponent(csrf)}});
    const completed=await finish.json();if(!finish.ok){toast(completed.error||'Não foi possível finalizar o exercício.');return}
    state.completed.add(e.id);updateProgress();$('xpPill').textContent=completed.xp_ganho+' XP';$('nextBtn').style.display='inline-block';$('checkBtn').disabled=true;$('checkBtn').textContent='Concluído ✓';msg+=' Exercício concluído! +'+completed.xp_ganho+' XP e +'+completed.moedas_ganhas+' moedas.';if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(completed.moedas_ganhas));
+   document.dispatchEvent(new CustomEvent('papert:phase-completed',{detail:{xp:completed.xp_ganho,coins:completed.moedas_ganhas,nextButton:'nextBtn'}}));
   }
   f.innerHTML='<b>'+(result.correct?'Resposta correta! ✦':'Ainda não é isso.')+'</b><br>'+safe(msg);
  }catch(error){toast('Falha de comunicação com o servidor. Tente novamente.')}
@@ -283,4 +284,5 @@ init();
 </script>
 {% include 'gamificacao/partials/navegacao_principal.html' with secao='materias' %}
 {% include 'curriculo/partials/entrada_questao.html' %}
+{% include 'curriculo/partials/recompensa_fase.html' %}
 </body></html>
