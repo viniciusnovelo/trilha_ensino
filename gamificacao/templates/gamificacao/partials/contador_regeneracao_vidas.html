@@ -30,7 +30,7 @@
       seconds=Math.max(0,Number(state.segundos_para_proxima_vida)||0);
       output.textContent=format(seconds);
       notice.classList.remove('hidden');
-    }catch(error){syncing=false;return;}
+    }catch(error){seconds=5;output.textContent=format(seconds);syncing=false;return;}
     syncing=false;
   };
   output.textContent=format(seconds);
