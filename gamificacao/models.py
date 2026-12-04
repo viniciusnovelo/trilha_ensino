@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
@@ -446,6 +448,9 @@ class RespostaTentativa(models.Model):
     parametros_snapshot = models.JSONField(default=dict, blank=True)
     feedback_snapshot = models.TextField(blank=True, default='')
 
+    # Chave idempotente por envio, preservando o histórico de novas tentativas.
+    request_key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
     correta = models.BooleanField(
         default=False
     )
@@ -457,12 +462,6 @@ class RespostaTentativa(models.Model):
     class Meta:
         ordering = ['id']
 
-        constraints = [
-            models.UniqueConstraint(
-                fields=['tentativa', 'questao'],
-                name='unique_questao_por_tentativa',
-            )
-        ]
 
     def __str__(self):
         status = (
