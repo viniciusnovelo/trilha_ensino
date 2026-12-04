@@ -291,7 +291,8 @@ async function checkAnswer(e){
  try{
   const response=await fetch(endpoint+'verificar-resposta/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},body:JSON.stringify(body)});
   const result=await response.json();if(!response.ok){toast(result.error||'Não foi possível validar a resposta.');return}
-  state.requestKey=newRequestKey();\n  if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
+  state.requestKey=newRequestKey();
+  if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
   $('solutionBtn').style.display='inline-block';
   solutionText = result.solution || result.feedback || '';
   $('checkBtn').disabled=true; $('checkBtn').textContent='Resposta registrada';
