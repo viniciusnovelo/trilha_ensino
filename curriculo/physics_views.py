@@ -101,6 +101,7 @@ def physics_player(request, fase_id):
             'Próximo exercício →' if proximo_exercicio else 'Concluir e voltar à trilha'
         ),
         'attempt_id': attempt.pk,
+        'trail_url': reverse('trilha', args=[fase.modulo.disciplina_id]),
         'questions': [_question_payload(q) for q in questions],
     }
     papel = papel_efetivo(request)
@@ -198,7 +199,8 @@ def physics_check_answer(request, fase_id):
                               'hint': '' if correct else (dynamic['challenge'].get('hint') or answer.get('hint', '')),
                               'expected_display': None if question.tipo_resposta == 'choice' else round(expected_value, answer.get('digits', 2)),
                               'unit': answer.get('display_unit', answer.get('unit', '')), **estado_vidas(perfil_atualizado),
-                              'resposta_ja_registrada': not resposta_criada})
+                              'resposta_ja_registrada': not resposta_criada,
+                              'vida_perdida': bool(resposta_criada and not correct and papel_efetivo(request) == 'aluno')})
     except (KeyError, TypeError, ValueError) as exc:
         return JsonResponse({'error': f'Resposta inválida: {exc}'}, status=400)
 
