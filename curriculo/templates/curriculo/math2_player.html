@@ -290,7 +290,7 @@ async function checkAnswer(e){
  const endpoint='/matematica2/fase/'+state.data.phase.id+'/';
  try{
   const response=await fetch(endpoint+'verificar-resposta/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},body:JSON.stringify(body)});
-  const result=await response.json();if(!response.ok){toast(result.error||'Não foi possível validar a resposta.');return}
+  const result=await response.json();if(!response.ok){if(response.status===409&&Number(result.vidas)===0){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',lives:0,maxLives:result.vidas_maximas||5,vidaPerdida:false}}));}else{toast(result.error||'Não foi possível validar a resposta.')}return}
   state.requestKey=newRequestKey();
   if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
   $('solutionBtn').style.display='inline-block';
@@ -415,7 +415,7 @@ init();
  function open(el){if(el.parentElement!==document.body)document.body.appendChild(el);el.classList.remove('hidden');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';el.querySelector('button,a')?.focus()}
  function close(el){el.classList.add('hidden');el.setAttribute('aria-hidden','true');if([overlay,correct,phase,lock].every(x=>x.classList.contains('hidden')))document.body.style.overflow=''}
  function showLoss(){open(overlay);clearTimeout(lossTimer);lossTimer=setTimeout(()=>close(overlay),3000)}
- function showLock(){close(overlay);clearTimeout(lossTimer);const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
+ function showLock(){close(overlay);clearTimeout(lossTimer);const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||(data.phase?.discipline_id?'/trilha/'+data.phase.discipline_id+'/':null)}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
  document.addEventListener('papert:answer-wrong',event=>{
   const detail=event.detail||{};retryAction=detail.retry||null;if(Number(detail.lives)>0)showLoss();
   setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
