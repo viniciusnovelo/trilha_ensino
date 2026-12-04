@@ -432,7 +432,7 @@ case'faraday_concept':case'faraday_law':case'lenz_law':{
   m3Arrow(pos+66,cy+56,pos+66+Math.sign(moving||1)*36,cy+56,'#d98a2c',2,moving>0?'movimento →':'movimento ←');
   m3Txt('Ímã',pos,cy+75,10,'#52647d',800,'center');m3Txt('Bobina',coilx,75,11,'#a96b1c',850,'center');
   if(sc==='lenz_law'){const nearFace= moving>0?'S':'N';m3Txt(`Face próxima da bobina: polo induzido ${nearFace}`,coilx,285,10,'#d95d67',850,'center');m3Txt('Observe a interação entre o ímã em movimento e a bobina',cx,310,10,'#52647d',750,'center')}
-  else if(sc==='faraday_law'){const emf=p.N*p.dPhi/p.dt;m3Txt(`N = ${p.N}  ·  |ΔΦ| = ${fmt(p.dPhi,4)} Wb  ·  Δt = ${fmt(p.dt,2)} s`,cx,285,10,'#52647d',750,'center');m3Txt(`|ε| = ${fmt(emf,2)} V`,cx,310,13,'#159b78',850,'center')}
+  else if(sc==='faraday_law'){const emf=p.N*p.dPhi/p.dt;m3Txt(`N = ${p.N}  ·  |ΔΦ| = ${fmt(p.dPhi,4)} Wb  ·  Δt = ${fmt(p.dt,2)} s`,cx,285,10,'#52647d',750,'center');m3Txt('Observe a resposta da bobina à variação do fluxo.',cx,310,11,'#52647d',800,'center')}
   else m3Txt('Observe o movimento do ímã e a resposta do galvanômetro.',cx,310,10,'#52647d',750,'center');break}
 case'magnetic_loop':{
   const x=cx,y=166;ctx.save();ctx.beginPath();ctx.ellipse(x,y,174,78,0,0,Math.PI*2);ctx.strokeStyle='#b96f31';ctx.lineWidth=7;ctx.stroke();ctx.beginPath();ctx.ellipse(x,y,174,78,0,Math.PI,Math.PI*2);ctx.strokeStyle='#e4a66a';ctx.lineWidth=3;ctx.stroke();ctx.restore();
