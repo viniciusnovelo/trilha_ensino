@@ -317,10 +317,9 @@ async function checkAnswer(e){
    button.disabled=false;button.textContent='Responder';return;
   }
   applyLifeState(result,Boolean(result.vida_perdida));
-  $('solutionBtn').style.display='inline-block';
-  solutionText=result.solution||result.feedback||'';
+  if(result.correct){$('solutionBtn').style.display='inline-block';solutionText=result.solution||result.feedback||'';}else{$('solutionBtn').style.display='none';solutionText='';}
   let msg=result.feedback||'';
-  if(result.expected_display!==null&&result.expected_display!==undefined)msg+=' Resultado calculado: '+fmt(result.expected_display,a.digits)+' '+(result.unit||'')+'.';
+  if(result.correct&&result.expected_display!==null&&result.expected_display!==undefined)msg+=' Resultado calculado: '+fmt(result.expected_display,a.digits)+' '+(result.unit||'')+'.';
   if(!result.correct&&result.hint)msg+=' Dica: '+result.hint;
   const f=$('feedback');f.className='feedback feedback-card show '+(result.correct?'good':'bad');
   if(!result.correct){
@@ -355,7 +354,7 @@ async function checkAnswer(e){
   const title=document.createElement('strong');title.textContent=result.correct?'Mandou bem! Resposta correta.':'Ainda não foi dessa vez';f.appendChild(title);
   if(result.correct){const label=document.createElement('span');label.className='feedback-explanation-label';label.textContent='Entenda o acerto';f.appendChild(label)}
   const explanation=document.createElement('p');explanation.className=result.correct?'feedback-explanation':'';explanation.textContent=result.correct?(result.solution||result.feedback||'Você encontrou a resposta correta!'):(result.hint||result.feedback||'Ajuste sua resposta e tente novamente.');f.appendChild(explanation);
-  if(result.expected_display!==null&&result.expected_display!==undefined){const calculation=document.createElement('p');calculation.className='feedback-calculation';calculation.textContent='✓ Resultado: '+fmt(result.expected_display,a.digits)+' '+(result.unit||'');f.appendChild(calculation)}
+  if(result.correct&&result.expected_display!==null&&result.expected_display!==undefined){const calculation=document.createElement('p');calculation.className='feedback-calculation';calculation.textContent='✓ Resultado: '+fmt(result.expected_display,a.digits)+' '+(result.unit||'');f.appendChild(calculation)}
   if(result.correct){const note=document.createElement('p');note.className='feedback-next-note';note.textContent='Acerto registrado. Continue para o próximo desafio!';f.appendChild(note)}
  }catch(error){button.disabled=false;button.textContent='Responder';toast('Falha de comunicação com o servidor. Tente novamente.')}
 }
