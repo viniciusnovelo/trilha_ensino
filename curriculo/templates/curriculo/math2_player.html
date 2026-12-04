@@ -292,7 +292,7 @@ async function checkAnswer(e){
  const csrf=(document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))||'').split('=').slice(1).join('=');
  const endpoint='/matematica2/fase/'+state.data.phase.id+'/';
  try{
-  const response=await fetch(endpoint+'verificar-resposta/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},body:JSON.stringify(body)});
+  const response=await fetch(endpoint+'responder/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},body:JSON.stringify(body)});
   const result=await response.json();if(!response.ok){if(response.status===409&&Number(result.vidas)===0){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',lives:0,maxLives:result.vidas_maximas||5,vidaPerdida:false}}));}else{toast(result.error||'Não foi possível validar a resposta.')}return}
   state.requestKey=newRequestKey();
   if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
