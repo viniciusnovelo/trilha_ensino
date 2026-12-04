@@ -1,59 +1,71 @@
 <script>
 (() => {
-  const reduceMotion = window.matchMedia &&
+  const reducedMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion || !Element.prototype.animate) return;
+  if (reducedMotion || !Element.prototype.animate) return;
 
-  const physics = Boolean(
+  const isPhysics = Boolean(
     document.getElementById('prompt') &&
     document.getElementById('exercise-title')
   );
-  const root = physics
+  const root = isPhysics
     ? document.querySelector('main.layout')
     : document.getElementById('content');
   if (!root) return;
 
-  let frame = 0;
+  let animationFrame = 0;
   let animations = [];
 
-  const getPanels = () => physics
+  const panels = () => isPhysics
     ? Array.from(root.querySelectorAll(':scope > .panel'))
     : Array.from(root.querySelectorAll('.panel')).slice(0, 2);
 
   const playEntry = () => {
-    frame = 0;
-    const panels = getPanels();
+    animationFrame = 0;
+    const targets = panels();
     animations.forEach(animation => animation.cancel());
     animations = [];
 
-    panels.slice(0, 2).forEach((panel, index) => {
+    targets.slice(0, 2).forEach((panel, index) => {
       animations.push(panel.animate(
         [
-          { opacity: 0, transform: 'translateY(14px)' },
-          { opacity: 1, transform: 'translateY(0)' }
+          { opacity: 0, transform: 'translate3d(0, 22px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' }
         ],
         {
-          duration: 620,
-          delay: index * 90,
-          easing: 'cubic-bezier(.2,.75,.25,1)',
+          duration: 720,
+          delay: index * 110,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           fill: 'both'
         }
       ));
     });
   };
 
-  const scheduleEntry = () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(playEntry);
-    });
+  const scheduleEntry = (delay = 0) => {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    window.setTimeout(() => {
+      animationFrame = requestAnimationFrame(() => {
+        animationFrame = requestAnimationFrame(playEntry);
+      });
+    }, delay);
   };
 
-  // O player de Física mantém os painéis e apenas substitui o enunciado.
-  if (physics) {
+  // A primeira entrada ocorre após a página terminar de montar e pintar o layout.
+  const firstEntry = () => scheduleEntry(180);
+  if (document.readyState === 'complete') {
+    firstEntry();
+  } else {
+    window.addEventListener('load', firstEntry, { once: true });
+  }
+  // pageshow cobre retorno pelo histórico e restauração do navegador.
+  window.addEventListener('pageshow', () => scheduleEntry(180));
+
+  // Física mantém os painéis e atualiza os textos ao trocar de exercício.
+  if (isPhysics) {
     ['prompt', 'exercise-title'].forEach(id => {
       const node = document.getElementById(id);
-      if (node) new MutationObserver(scheduleEntry).observe(node, {
+      if (node) new MutationObserver(() => scheduleEntry(80)).observe(node, {
         childList: true,
         characterData: true,
         subtree: true
@@ -61,13 +73,10 @@
     });
   }
 
-  // Nos demais players, observa a renderização/substituição dos painéis.
+  // Nos outros players, detecta a substituição dinâmica dos painéis.
   new MutationObserver(records => {
     if (records.some(record => record.addedNodes.length ||
-        record.type === 'characterData')) scheduleEntry();
+        record.type === 'characterData')) scheduleEntry(80);
   }).observe(root, { childList: true, characterData: true, subtree: true });
-
-  // Entrada inicial, após o layout estar pronto.
-  scheduleEntry();
 })();
 </script>
