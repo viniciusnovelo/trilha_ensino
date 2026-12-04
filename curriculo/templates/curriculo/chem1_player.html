@@ -369,4 +369,5 @@ default:title('Laboratório de Química','Observe a representação e investigue
 function init(){state.data=P;loadSaved();updateProgress();renderNavigation();loadExercise(P.active_id)}
 window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas()});init();
 </script></div>{% include 'gamificacao/partials/navegacao_principal.html' with secao='materias' %}
+{% include 'curriculo/partials/entrada_questao.html' %}
 </body></html>

@@ -443,4 +443,5 @@ function animationLoop(){if(!document.hidden&&!window.matchMedia('(prefers-reduc
 function init(){state.data=P;loadSaved();updateProgress();renderNavigation();loadExercise(P.active_id);if(!raf)raf=requestAnimationFrame(animationLoop)}
 window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas()});init();
 </script></div>{% include 'gamificacao/partials/navegacao_principal.html' with secao='materias' %}
+{% include 'curriculo/partials/entrada_questao.html' %}
 </body></html>
