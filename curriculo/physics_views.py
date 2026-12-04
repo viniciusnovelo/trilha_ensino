@@ -22,12 +22,28 @@ from gamificacao.vidas import (
     estado_vidas,
 )
 
+# Descrições neutras para questões cuja descrição antiga antecipava a conclusão.
+# Aplicadas no payload para também corrigir bancos locais já importados.
+PHYSICS1_SIMULATION_DESCRIPTIONS = {
+    'fis1-din-01': 'A animação mostra o ônibus durante a frenagem e o movimento relativo do passageiro.',
+    'fis1-din-02': 'Duas setas opostas variam de tamanho conforme o estudante ajusta as forças.',
+    'fis1-din-05': 'Os gases são lançados para trás e o foguete se desloca para a frente; os vetores indicam as interações entre eles.',
+    'fis1-din-06': 'Os patinadores se afastam em sentidos opostos após o empurrão.',
+    'fis1-ene-01': 'A simulação alterna a parede imóvel e a caixa em movimento para permitir comparar as situações.',
+    'fis1-gra-02': 'A órbita elíptica é exibida para observação de sua geometria.',
+    'fis1-gra-03': 'Um planeta percorre uma órbita elíptica enquanto o raio vetor acompanha seu movimento.',
+    'fis1-gra-04': 'Duas órbitas com semieixos maiores diferentes são animadas para comparação de seus tamanhos.',
+}
+
 
 def _question_payload(question):
     """Monta o payload sem exigir metadados opcionais em conteúdos legados."""
     data = question.dados_dinamicos or {}
     challenge = data.get('challenge') or {}
-    simulation = data.get('simulation') or {}
+    simulation = dict(data.get('simulation') or {})
+    simulation['description'] = PHYSICS1_SIMULATION_DESCRIPTIONS.get(
+        question.codigo_fonte, simulation.get('description', '')
+    )
     answer = challenge.get('answer') or {}
     return {
         'id': question.id,
