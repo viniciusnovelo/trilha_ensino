@@ -1,11 +1,13 @@
 """Player e endpoints de Matemática 1."""
 import json
+import uuid
 from decimal import Decimal
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils import timezone
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import Fase, Questao, Opcao, Disciplina
@@ -13,7 +15,11 @@ from .rewards import conceder_moedas_por_questao
 from .views import fase_esta_liberada, contexto_papel, papel_efetivo
 from .math1_engine import calculate, is_correct
 from gamificacao.models import PerfilUsuario, TentativaFase, RespostaTentativa, ProgressoFase
-from gamificacao.vidas import registrar_resposta_com_vida
+from gamificacao.vidas import (
+    registrar_resposta_com_vida,
+    obter_perfil_com_vidas_atualizadas,
+    estado_vidas,
+)
 
 @login_required
 @ensure_csrf_cookie
@@ -21,7 +27,7 @@ def math1_player(request, fase_id):
     fase = get_object_or_404(Fase.objects.select_related("modulo__disciplina"), pk=fase_id, modulo__disciplina__slug="matematica-1")
     if not fase_esta_liberada(request, fase): return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
     question = get_object_or_404(Questao.objects.prefetch_related("opcoes"), fase=fase)
-    perfil, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    perfil = obter_perfil_com_vidas_atualizadas(request.user)
     if papel_efetivo(request) == 'aluno' and perfil.vidas <= 0 and not ProgressoFase.objects.filter(perfil=perfil, fase=fase, concluida=True).exists():
         return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
     attempt = TentativaFase.objects.create(perfil=perfil,fase=fase,fase_titulo_snapshot=fase.titulo,total_questoes=1)
@@ -44,8 +50,18 @@ def math1_player(request, fase_id):
         "phase":{"id":fase.pk,"title":fase.titulo,"module_title":fase.modulo.titulo,"order":order,"total_phases":len(phases),"next_phase_id":next_phase.pk if next_phase else None,"discipline_id":fase.modulo.disciplina_id},
         "question":{"id":question.pk,"source_id":question.codigo_fonte,"options":options},
     }
-    context.update({"fase":fase,"math1_payload":lab_payload})
-    return render(request,"curriculo/math1_player.html",context)
+    papel = papel_efetivo(request)
+    tema_aplicado = perfil.tema_fundo if papel == "aluno" else fase.modulo.disciplina.tema
+    context.update({
+        "fase": fase,
+        "math1_payload": lab_payload,
+        "tema_fundo": perfil.tema_fundo,
+        "tema_aplicado": tema_aplicado,
+        "aparencia_interface": perfil.aparencia_interface,
+        "estado_vidas": estado_vidas(perfil),
+        "estado_vidas_url": reverse("estado_vidas_usuario"),
+    })
+    return render(request, "curriculo/math1_player.html", context)
 
 @login_required
 @require_POST
@@ -58,6 +74,7 @@ def math1_check_answer(request, fase_id):
     attempt=get_object_or_404(TentativaFase,pk=aid,perfil__usuario=request.user,fase=fase,finalizada_em__isnull=True)
     try:
         payload=json.loads(request.body or "{}")
+        request_key = uuid.UUID(str(payload["request_key"])) if payload.get("request_key") else None
         question=get_object_or_404(Questao,pk=int(payload["questao_id"]),fase=fase)
         data=question.dados_dinamicos; answer=data["challenge"]["answer"]
         specs=data["simulation"]["parameters"]; allowed={x["key"]:x for x in specs}
@@ -92,14 +109,31 @@ def math1_check_answer(request, fase_id):
                 "resposta_correta_snapshot":correct_snapshot,"parametros_snapshot":params,"feedback_snapshot":feedback
             },
             consumir_vida=(papel_efetivo(request) == 'aluno'),
+            request_key=request_key,
         )
+        perfil_atualizado = obter_perfil_com_vidas_atualizadas(request.user)
         if sem_vidas:
-            return JsonResponse({'error': 'Você está sem vidas. Aguarde a recuperação ou consulte a loja.', 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada}, status=409)
+            return JsonResponse({
+                "error": "Você está sem vidas. Aguarde a recuperação ou consulte a loja.",
+                **estado_vidas(perfil_atualizado),
+                "resposta_ja_registrada": not resposta_criada,
+                "vida_perdida": False,
+            }, status=409)
         correct = resposta_salva.correta
         feedback = resposta_salva.feedback_snapshot
-        return JsonResponse({"correct":correct,"feedback":feedback, 'solution': answer.get('solution') or answer.get('explanation') or feedback,"hint":"" if correct else answer.get("hint",""),
-            "expected_display":None if expected is None else round(expected,int(answer.get("digits",2))),
-            "unit":answer.get("display_unit",answer.get("unit","")), 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada})
+        return JsonResponse({
+            "correct": correct,
+            "feedback": feedback,
+            "solution": answer.get("solution") or answer.get("explanation") or feedback,
+            "hint": "" if correct else answer.get("hint", ""),
+            "expected_display": None if expected is None else round(expected, int(answer.get("digits", 2))),
+            "unit": answer.get("display_unit", answer.get("unit", "")),
+            **estado_vidas(perfil_atualizado),
+            "resposta_ja_registrada": not resposta_criada,
+            "vida_perdida": bool(
+                resposta_criada and not correct and papel_efetivo(request) == "aluno"
+            ),
+        })
     except (KeyError,TypeError,ValueError,ZeroDivisionError) as exc:
         return JsonResponse({"error":f"Resposta inválida: {exc}"},status=400)
 
@@ -119,18 +153,34 @@ def math1_finish_phase(request, fase_id):
     )
     if attempt.finalizada_em:
         return JsonResponse({
-            "status":"ok","aprovado":attempt.aprovado,
-            "xp_ganho":attempt.xp_ganho,"moedas_ganhas":attempt.moedas_ganhas,
+            "status": "ok",
+            "aprovado": attempt.aprovado,
+            "acertos": attempt.acertos,
+            "erros": attempt.erros,
+            "total": attempt.total_questoes,
+            "aproveitamento": float(attempt.aproveitamento),
+            "xp_ganho": attempt.xp_ganho,
+            "moedas_ganhas": attempt.moedas_ganhas,
         })
-    answers=list(attempt.respostas.select_related("questao").all())
-    correct=sum(x.correta for x in answers)
-    percent=Decimal(correct*100)
-    approved=len(answers)==1 and correct==1
-    xp=0
-    if approved and answers[0].questao_id:
-        xp=int(answers[0].questao.dados_dinamicos.get("completion",{}).get("xp") or fase.xp_recompensa or 30)
-    attempt.acertos=correct
-    attempt.erros=max(0,len(answers)-correct)
+    all_answers = list(
+        attempt.respostas.select_related("questao").order_by("respondida_em", "id")
+    )
+    latest_by_question = {}
+    for answer in all_answers:
+        latest_by_question[answer.questao_id] = answer
+    answers = list(latest_by_question.values())
+    total = attempt.total_questoes
+    correct = sum(1 for answer in answers if answer.correta)
+    total_errors = sum(1 for answer in all_answers if not answer.correta)
+    percent = (Decimal(correct) * Decimal("100") / Decimal(total)) if total else Decimal("0")
+    approved = percent >= Decimal("60") and len(answers) == total
+    xp = 0
+    if approved:
+        for answer in answers:
+            if answer.correta and answer.questao_id:
+                xp += int(answer.questao.dados_dinamicos.get("completion", {}).get("xp", 0))
+    attempt.acertos = correct
+    attempt.erros = total_errors
     attempt.aproveitamento=percent
     attempt.aprovado=approved
     attempt.xp_ganho=xp
