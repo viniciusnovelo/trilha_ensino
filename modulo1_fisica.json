@@ -465,7 +465,7 @@
       "context": "Um ônibus freia bruscamente e os passageiros parecem se projetar para a frente. O estudante observa a cena e identifica a explicação física.",
       "simulation": {
         "scene": "inertia_bus",
-        "description": "A animação mostra o ônibus desacelerando e o corpo do passageiro mantendo a tendência de movimento.",
+        "description": "A animação mostra o ônibus durante a frenagem e o movimento relativo do passageiro.",
         "parameters": [
           {
             "key": "brake",
@@ -512,7 +512,7 @@
       "context": "Duas equipes puxam um trenó em sentidos opostos. O estudante ajusta a intensidade de cada força e observa o equilíbrio ou o desequilíbrio.",
       "simulation": {
         "scene": "forces_balance",
-        "description": "Duas setas opostas variam de tamanho conforme o estudante ajusta as forças; o vetor resultante é destacado.",
+        "description": "Duas setas opostas variam de tamanho conforme o estudante ajusta as forças.",
         "parameters": [
           {
             "key": "right",
@@ -690,7 +690,7 @@
       "context": "Um foguete ejeta gases para trás e se desloca para a frente. O estudante observa o par de interações e identifica a lei envolvida.",
       "simulation": {
         "scene": "rocket_action",
-        "description": "Os gases são lançados para trás e o foguete se desloca para a frente; os vetores de interação têm módulos iguais e sentidos opostos.",
+        "description": "Os gases são lançados para trás e o foguete se desloca para a frente; os vetores indicam as interações entre eles.",
         "parameters": [
           {
             "key": "thrust",
@@ -737,7 +737,7 @@
       "context": "Dois patinadores empurram um ao outro sobre uma superfície de baixo atrito. O estudante altera a massa de cada patinador e a intensidade da força de interação.",
       "simulation": {
         "scene": "skaters",
-        "description": "Os patinadores se afastam em sentidos opostos; a força é igual em módulo e a aceleração depende da massa.",
+        "description": "Os patinadores se afastam em sentidos opostos após o empurrão.",
         "parameters": [
           {
             "key": "F",
@@ -803,7 +803,7 @@
       "context": "Uma pessoa empurra uma parede que não se desloca e depois empurra uma caixa que desliza. O estudante compara as duas situações.",
       "simulation": {
         "scene": "work_wall_box",
-        "description": "A simulação alterna a parede imóvel e a caixa em movimento, destacando o deslocamento.",
+        "description": "A simulação alterna a parede imóvel e a caixa em movimento para permitir comparar as situações.",
         "parameters": [
           {
             "key": "push",
@@ -1359,7 +1359,7 @@
       "context": "O estudante observa uma órbita elíptica e compara a posição do Sol com o centro geométrico da elipse.",
       "simulation": {
         "scene": "kepler_ellipse",
-        "description": "A órbita elíptica aparece com os dois focos destacados e o Sol em um deles.",
+        "description": "A órbita elíptica é exibida para observação de sua geometria.",
         "parameters": [
           {
             "key": "ecc",
@@ -1406,7 +1406,7 @@
       "context": "Um planeta percorre uma órbita elíptica. O estudante observa setores varridos em intervalos de tempo iguais, próximos e distantes do Sol.",
       "simulation": {
         "scene": "kepler_area",
-        "description": "Um setor próximo ao Sol e outro distante são destacados em intervalos de tempo equivalentes.",
+        "description": "Um planeta percorre uma órbita elíptica enquanto o raio vetor acompanha seu movimento.",
         "parameters": [
           {
             "key": "ecc",
@@ -1453,7 +1453,7 @@
       "context": "Dois planetas orbitam a mesma estrela em órbitas de tamanhos diferentes. O estudante altera os semieixos maiores e compara os períodos.",
       "simulation": {
         "scene": "kepler_periods",
-        "description": "Duas órbitas com raios diferentes são animadas; o planeta externo demora mais para completar uma volta.",
+        "description": "Duas órbitas com semieixos maiores diferentes são animadas para comparação de seus tamanhos.",
         "parameters": [
           {
             "key": "a1",
