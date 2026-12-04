@@ -1,6 +1,7 @@
 """Endpoints do player dinâmico de Física (integrados aos models existentes)."""
 from __future__ import annotations
 import json
+import uuid
 from decimal import Decimal
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -133,6 +134,7 @@ def physics_check_answer(request, fase_id):
     attempt = get_object_or_404(TentativaFase, pk=attempt_id, perfil__usuario=request.user, fase=fase, finalizada_em__isnull=True)
     try:
         payload = json.loads(request.body or '{}')
+        request_key = uuid.UUID(str(payload['request_key'])) if payload.get('request_key') else None
         question = get_object_or_404(Questao, pk=int(payload['questao_id']), fase=fase)
         dynamic = question.dados_dinamicos
         answer = dynamic['challenge']['answer']
@@ -185,6 +187,7 @@ def physics_check_answer(request, fase_id):
                     'feedback_snapshot': feedback,
                 },
             consumir_vida=(papel_efetivo(request) == 'aluno'),
+            request_key=request_key,
         )
         if sem_vidas:
             return JsonResponse({'error': 'Você está sem vidas. Aguarde a recuperação ou consulte a loja.', 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada}, status=409)
@@ -220,9 +223,14 @@ def physics_finish_phase(request, fase_id):
             "aproveitamento": float(attempt.aproveitamento),
             "moedas_ganhas": attempt.moedas_ganhas,
         })
-    answers = list(attempt.respostas.select_related("questao").all())
+    all_answers = list(attempt.respostas.select_related("questao").order_by("respondida_em", "id"))
+    latest_by_question = {}
+    for answer in all_answers:
+        latest_by_question[answer.questao_id] = answer
+    answers = list(latest_by_question.values())
     total = attempt.total_questoes
     correct = sum(1 for item in answers if item.correta)
+    total_errors = sum(1 for item in all_answers if not item.correta)
     percent = (Decimal(correct) * Decimal("100") / Decimal(total)) if total else Decimal("0")
     approved = percent >= Decimal("60") and len(answers) == total
     xp = 0
@@ -231,7 +239,7 @@ def physics_finish_phase(request, fase_id):
             if item.correta and item.questao_id:
                 xp += int(item.questao.dados_dinamicos.get("completion", {}).get("xp", 0))
     attempt.acertos = correct
-    attempt.erros = max(0, len(answers) - correct)
+    attempt.erros = total_errors
     attempt.aproveitamento = percent
     attempt.aprovado = approved
     attempt.xp_ganho = xp
