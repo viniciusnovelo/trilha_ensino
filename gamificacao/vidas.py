@@ -67,7 +67,7 @@ def obter_perfil_com_vidas_atualizadas(usuario):
 
 
 @transaction.atomic
-def registrar_resposta_com_vida(attempt, question, defaults, consumir_vida=True):
+def registrar_resposta_com_vida(attempt, question, defaults, consumir_vida=True, request_key=None):
     """Registra uma resposta uma única vez por questão/tentativa.
 
     Requisições repetidas retornam o registro existente e nunca descontam
@@ -77,21 +77,30 @@ def registrar_resposta_com_vida(attempt, question, defaults, consumir_vida=True)
     perfil = PerfilUsuario.objects.select_for_update().get(pk=tentativa.perfil_id)
     sincronizar_regeneracao(perfil)
 
-    resposta = RespostaTentativa.objects.filter(
+    if request_key:
+        resposta_repetida = RespostaTentativa.objects.filter(
+            request_key=request_key
+        ).first()
+        if resposta_repetida:
+            return resposta_repetida, perfil.vidas, False, False
+
+    resposta_anterior = RespostaTentativa.objects.filter(
         tentativa=tentativa, questao=question
-    ).first()
+    ).order_by("-respondida_em", "-id").first()
     if consumir_vida and ProgressoFase.objects.filter(
         perfil_id=perfil.pk, fase_id=tentativa.fase_id, concluida=True
     ).exists():
         consumir_vida = False
-    if resposta:
-        return resposta, perfil.vidas, False, False
+    if resposta_anterior and resposta_anterior.correta:
+        return resposta_anterior, perfil.vidas, False, False
 
     if consumir_vida and perfil.vidas <= 0:
         return None, perfil.vidas, False, True
 
     resposta = RespostaTentativa.objects.create(
-        tentativa=tentativa, questao=question, **defaults
+        tentativa=tentativa, questao=question,
+        **({"request_key": request_key} if request_key else {}),
+        **defaults
     )
     if consumir_vida and not resposta.correta:
         perfil.vidas -= 1
