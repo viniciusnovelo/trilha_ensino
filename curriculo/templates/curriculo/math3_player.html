@@ -222,7 +222,8 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
 {{ math3_payload|json_script:"math3-data" }}
 <script>
 const $=id=>document.getElementById(id);let solutionText = '';
-function newRequestKey(){return window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}\nconst state={data:null,currentId:null,params:{},selectedChoice:null,playing:true,time:0,lastFrame:0,speed:1,completed:new Set(),xp:0,raf:0,requestKey:newRequestKey()};
+function newRequestKey(){return window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+const state={data:null,currentId:null,params:{},selectedChoice:null,playing:true,time:0,lastFrame:0,speed:1,completed:new Set(),xp:0,raf:0,requestKey:newRequestKey()};
 const colors={blue:'#3978e8',cyan:'#24b8c7',green:'#159b78',amber:'#e6a23c',red:'#d95d67',ink:'#26364f',muted:'#7d8ba0',grid:'#e9eef5',pale:'#f0f5fc'};
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,d=2){if(!Number.isFinite(v))return '—';return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
