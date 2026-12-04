@@ -1,10 +1,12 @@
 """Player e endpoints de Matemática 3."""
 import json
+import uuid
 from decimal import Decimal
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -13,7 +15,7 @@ from .rewards import conceder_moedas_por_questao
 from .views import fase_esta_liberada, contexto_papel, papel_efetivo
 from .math3_engine import calculate, is_correct
 from gamificacao.models import PerfilUsuario, TentativaFase, RespostaTentativa, ProgressoFase
-from gamificacao.vidas import registrar_resposta_com_vida
+from gamificacao.vidas import registrar_resposta_com_vida, obter_perfil_com_vidas_atualizadas, estado_vidas
 
 @login_required
 @ensure_csrf_cookie
@@ -21,7 +23,7 @@ def math3_player(request, fase_id):
     fase = get_object_or_404(Fase.objects.select_related("modulo__disciplina"), pk=fase_id, modulo__disciplina__slug="matematica-3")
     if not fase_esta_liberada(request, fase): return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
     question = get_object_or_404(Questao.objects.prefetch_related("opcoes"), fase=fase)
-    perfil, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    perfil = obter_perfil_com_vidas_atualizadas(request.user)
     if papel_efetivo(request) == 'aluno' and perfil.vidas <= 0 and not ProgressoFase.objects.filter(perfil=perfil, fase=fase, concluida=True).exists():
         return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
     attempt = TentativaFase.objects.create(perfil=perfil,fase=fase,fase_titulo_snapshot=fase.titulo,total_questoes=1)
@@ -44,7 +46,7 @@ def math3_player(request, fase_id):
         "phase":{"id":fase.pk,"title":fase.titulo,"module_title":fase.modulo.titulo,"order":order,"total_phases":len(phases),"next_phase_id":next_phase.pk if next_phase else None,"discipline_id":fase.modulo.disciplina_id},
         "question":{"id":question.pk,"source_id":question.codigo_fonte,"options":options},
     }
-    context.update({"fase":fase,"math3_payload":lab_payload})
+    context.update({"fase":fase,"math3_payload":lab_payload,"estado_vidas":estado_vidas(perfil),"estado_vidas_url":reverse("estado_vidas_usuario")})
     return render(request,"curriculo/math3_player.html",context)
 
 @login_required
@@ -58,6 +60,9 @@ def math3_check_answer(request, fase_id):
     attempt=get_object_or_404(TentativaFase,pk=aid,perfil__usuario=request.user,fase=fase,finalizada_em__isnull=True)
     try:
         payload=json.loads(request.body or "{}")
+        if not payload.get("request_key"):
+            return JsonResponse({"error":"Chave de envio ausente. Atualize a página e tente novamente."},status=400)
+        request_key=uuid.UUID(str(payload["request_key"]))
         question=get_object_or_404(Questao,pk=int(payload["questao_id"]),fase=fase)
         data=question.dados_dinamicos; answer=data["challenge"]["answer"]
         specs=data["simulation"]["parameters"]; allowed={x["key"]:x for x in specs}
@@ -116,14 +121,16 @@ def math3_check_answer(request, fase_id):
                 "resposta_correta_snapshot":correct_snapshot,"parametros_snapshot":params,"feedback_snapshot":feedback
             },
             consumir_vida=(papel_efetivo(request) == 'aluno'),
+            request_key=request_key,
         )
+        perfil_atualizado=obter_perfil_com_vidas_atualizadas(request.user)
         if sem_vidas:
-            return JsonResponse({'error': 'Você está sem vidas. Aguarde a recuperação ou consulte a loja.', 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada}, status=409)
+            return JsonResponse({"error":"Você está sem vidas. Aguarde a recuperação ou consulte a loja.",**estado_vidas(perfil_atualizado),"resposta_ja_registrada":not resposta_criada,"vida_perdida":False},status=409)
         correct = resposta_salva.correta
         feedback = resposta_salva.feedback_snapshot
         return JsonResponse({"correct":correct,"feedback":feedback, 'solution': answer.get('solution') or answer.get('explanation') or feedback,"hint":"" if correct else answer.get("hint",""),
             "expected_display": expected if isinstance(expected, (dict, str)) else (None if expected is None else round(expected,int(answer.get("digits",2)))),
-            "unit":answer.get("display_unit",answer.get("unit","")), 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada})
+            "unit":answer.get("display_unit",answer.get("unit","")), **estado_vidas(perfil_atualizado),"resposta_ja_registrada":not resposta_criada,"vida_perdida":bool(resposta_criada and not correct and papel_efetivo(request)=="aluno")})
     except (KeyError,TypeError,ValueError,ZeroDivisionError) as exc:
         return JsonResponse({"error":f"Resposta inválida: {exc}"},status=400)
 
