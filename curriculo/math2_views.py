@@ -17,6 +17,16 @@ from .math2_engine import calculate, is_correct
 from gamificacao.models import PerfilUsuario, TentativaFase, RespostaTentativa, ProgressoFase
 from gamificacao.vidas import registrar_resposta_com_vida, obter_perfil_com_vidas_atualizadas, estado_vidas
 
+
+def _public_math2_payload(data):
+    """Retorna somente os dados necessários para apresentar a simulação e coletar a resposta."""
+    safe_data = json.loads(json.dumps(data))
+    safe_answer = safe_data["challenge"]["answer"]
+    for private_key in ("correct", "formula", "tolerance", "solution", "explanation"):
+        safe_answer.pop(private_key, None)
+    return safe_data
+
+
 @login_required
 @ensure_csrf_cookie
 def math2_player(request, fase_id):
@@ -34,10 +44,7 @@ def math2_player(request, fase_id):
     global_index = next((i for i,x in enumerate(all_phases) if x.pk==fase.pk),-1)
     next_phase = all_phases[global_index+1] if 0 <= global_index < len(all_phases)-1 else None
     data = question.dados_dinamicos
-    safe_data = json.loads(json.dumps(data))
-    safe_answer = safe_data["challenge"]["answer"]
-    for private_key in ("correct","solution","explanation"):
-        safe_answer.pop(private_key, None)
+    safe_data = _public_math2_payload(data)
     context = contexto_papel(request)
     options = [{"id":o.pk,"text":o.texto} for o in question.opcoes.all()]
     lab_payload = {
