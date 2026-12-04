@@ -120,7 +120,7 @@ def math2_finish_phase(request, fase_id):
     if attempt.finalizada_em:
         return JsonResponse({
             "status":"ok","aprovado":attempt.aprovado,
-            "moedas_ganhas":attempt.moedas_ganhas,
+            "xp_ganho":attempt.xp_ganho,"moedas_ganhas":attempt.moedas_ganhas,
         })
     answers=list(attempt.respostas.select_related("questao").all())
     correct=sum(x.correta for x in answers)
@@ -128,7 +128,7 @@ def math2_finish_phase(request, fase_id):
     approved=len(answers)==1 and correct==1
     xp=0
     if approved and answers[0].questao_id:
-        xp=int(answers[0].questao.dados_dinamicos.get("completion",{}).get("xp",30))
+        xp=int(answers[0].questao.dados_dinamicos.get("completion",{}).get("xp") or fase.xp_recompensa or 30)
     attempt.acertos=correct
     attempt.erros=max(0,len(answers)-correct)
     attempt.aproveitamento=percent
