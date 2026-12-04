@@ -487,7 +487,8 @@ window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas
   if(el.parentElement!==document.body)document.body.appendChild(el);
   Object.assign(el.style,{position:'fixed',inset:'0',zIndex:String(z),display:'grid',placeItems:'center',padding:'20px',width:'100vw',height:'100vh',minHeight:'100dvh',boxSizing:'border-box',margin:'0'});
  }
- function showLoss(lives){
+ function showLoss(lives,vidaPerdida){
+  if(Number(lives)<=0&&!vidaPerdida){showLock();return}
   clearTimeout(lossTimer);pinToViewport(overlay,2147482000);
   overlay.classList.add('hidden');overlay.style.animation='none';void overlay.offsetWidth;
   overlay.classList.remove('hidden');overlay.style.animation='';
@@ -502,7 +503,7 @@ window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas
   if(trail&&map)trail.href=map;trail?.focus();
  }
  document.addEventListener('papert:answer-wrong',event=>{
-  const detail=event.detail||{};retryAction=detail.retry||null;showLoss(detail.lives);
+  const detail=event.detail||{};retryAction=detail.retry||null;showLoss(detail.lives,Boolean(detail.vidaPerdida));
   setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
    if(detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){const hearts=document.createElement('div');hearts.className='feedback-hearts';const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(detail.lives)+' de '+(detail.maxLives||5)+' corações restantes');for(let i=1;i<=Number(detail.maxLives||5);i++){const heart=document.createElement('span');heart.className=i<=Number(detail.lives)?'is-full':'is-empty';heart.textContent=i<=Number(detail.lives)?'♥':'♡';if(i===Number(detail.lives)+1)heart.classList.add('is-losing');icons.appendChild(heart)}hearts.appendChild(icons);feedback.appendChild(hearts);const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(detail.lives||0)+' restante(s)';feedback.appendChild(loss)}
    if(Number(detail.lives)<=0){return}
