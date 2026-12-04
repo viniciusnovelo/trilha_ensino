@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .models import ItemLoja, PerfilUsuario
+from .vidas import obter_perfil_com_vidas_atualizadas, sincronizar_regeneracao, estado_vidas
 
 
 DEFAULT_ITENS_LOJA = [
@@ -26,10 +27,7 @@ DEFAULT_ITENS_LOJA = [
 
 
 def obter_perfil(usuario):
-    perfil, _ = PerfilUsuario.objects.get_or_create(
-        usuario=usuario
-    )
-    return perfil
+    return obter_perfil_com_vidas_atualizadas(usuario)
 
 
 def modo_professor_teste(request):
@@ -192,6 +190,8 @@ def comprar_item(request, item_id):
             )
         )
 
+        sincronizar_regeneracao(perfil)
+
         if perfil.vidas >= perfil.VIDAS_MAXIMAS:
             messages.info(
                 request,
@@ -229,6 +229,11 @@ def comprar_item(request, item_id):
     )
 
     return redirect('loja')
+
+@login_required
+def estado_vidas_usuario(request):
+    perfil = obter_perfil(request.user)
+    return JsonResponse(estado_vidas(perfil))
 
 
 @login_required
