@@ -191,7 +191,7 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
  .game-header .game-header-top>.hud{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;justify-content:center!important}
 }
 
-</style></head><body class="{{ tema_aplicado|default:'tema-deserto' }}" data-theme="{{ tema_aplicado|default:'tema-deserto' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
+.feedback-card{display:grid;gap:9px}.feedback.good,.feedback-card.good{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(20,83,45,.34),rgba(23,43,66,.96) 62%);border:1px solid rgba(74,222,128,.42);box-shadow:0 12px 32px rgba(22,163,74,.10);color:#e2f8e9;padding:16px;border-radius:14px}.feedback.good strong,.feedback-card.good strong{color:#dcfce7}.feedback-explanation-label{color:#a7f3d0;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.feedback-explanation{color:#e2f8e9;line-height:1.65;margin:0}.feedback-next-note{color:#a7f3d0;font-size:12px;font-weight:750;margin:0}.challenge-actions #finishBtn{background:#f3b64f;color:#25180a;border:1px solid #f8ca77;font-weight:850}</style></head><body class="{{ tema_aplicado|default:'tema-deserto' }}" data-theme="{{ tema_aplicado|default:'tema-deserto' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 <div class="app">
 {% include 'gamificacao/partials/paisagem_animada.html' %}
 <header class="game-header"><div class="game-header-inner"><div class="game-header-top">
@@ -256,12 +256,12 @@ ${controls?`<div class="params">${controls}</div><div class="control-actions"><b
 <section class="panel math-challenge">
 <div class="muted">DESAFIO</div><h2 class="math-prompt">${safe(e.challenge.prompt)}</h2>
 ${answerHTML}
-<div class="challenge-actions"><button class="btn primary" id="checkBtn">Responder</button><button class="btn soft" id="hintBtn">Ver dica</button><button class="btn" id="solutionBtn" style="display:none">Ver resolução</button><button class="btn" id="nextBtn" style="display:none">${state.data.exercises.findIndex(item=>item.id===e.id)===state.data.exercises.length-1?'Voltar ao mapa':'Próximo exercício →'}</button></div>
+<div class="challenge-actions"><button class="btn primary" id="checkBtn">Responder</button><button class="btn" id="finishBtn" style="display:none">Finalizar exercício</button><button class="btn soft" id="hintBtn">Ver dica</button><button class="btn" id="solutionBtn" style="display:none">Ver resolução</button><button class="btn" id="nextBtn" style="display:none">${state.data.exercises.findIndex(item=>item.id===e.id)===state.data.exercises.length-1?'Voltar ao mapa':'Próximo exercício →'}</button></div>
 <div class="feedback" id="feedback"></div><div class="solution" id="hintBox"></div><div class="solution" id="solutionBox"></div>
 <p class="muted math-note">Ajuste os parâmetros da simulação antes de responder. Os valores utilizados serão guardados no histórico.</p>
 </section></main>`;
 $('hintBtn').addEventListener('click',toggleHint);$('solutionBtn').addEventListener('click',toggleSolution);
-$('checkBtn').addEventListener('click',()=>checkAnswer(e));$('nextBtn').addEventListener('click',nextExercise);
+$('checkBtn').addEventListener('click',()=>checkAnswer(e));$('finishBtn').addEventListener('click',()=>finalizeExercise(e));$('nextBtn').addEventListener('click',nextExercise);
 $('content').querySelectorAll('[data-param]').forEach(input=>input.addEventListener('input',ev=>{const key=ev.target.dataset.param,pdef=e.simulation.parameters.find(p=>p.key===key);state.params[key]=Number(ev.target.value);$('value-'+key).textContent=fmt(state.params[key],decimals(pdef.step))+' '+pdef.unit;clearFeedback();drawCurrent()}));
 $('content').querySelectorAll('[data-choice]').forEach(label=>label.addEventListener('click',()=>{state.selectedChoice=Number(label.dataset.choice);$('content').querySelectorAll('[data-choice]').forEach(x=>x.classList.toggle('selected',x===label));label.querySelector('input').checked=true;clearFeedback()}));
 if(a.type==='numeric')$('answerInput').addEventListener('keydown',ev=>{if(ev.key==='Enter')checkAnswer(e)});
@@ -304,21 +304,36 @@ async function checkAnswer(e){
   const response=await fetch(P.urls.check,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(body)});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'Não foi possível verificar.');
   if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
-  $('solutionBtn').style.display='inline-block';
-  solutionText = result.solution || result.feedback || '';
-  $('checkBtn').disabled=true; $('checkBtn').textContent='Resposta registrada';$('nextBtn').style.display='none';
-  showFeedback(result.correct,result.correct?'Resposta correta! '+(result.feedback||''):'Ainda não é isso. '+(result.hint||result.feedback||'Revise a simulação.'));
+  $('solutionBtn').style.display='none';solutionText='';
+  $('checkBtn').disabled=true; $('checkBtn').textContent='Responder';$('nextBtn').style.display='none';
+  if(!result.correct)showFeedback(false,'Ainda não é isso. '+(result.hint||result.feedback||'Revise a simulação.'));
   if(!result.correct){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:'Resposta incorreta.',hint:result.hint||result.feedback||'Revise o desafio e tente novamente.',lives:result.vidas,retry:async()=>{await (window.papertReplayMissionIntro?.()||Promise.resolve());state.selectedChoice=null;document.querySelectorAll('.choice,.choice-option,.option-card,[data-choice-index]').forEach(el=>{el.classList.remove('selected','active');el.setAttribute('aria-pressed','false')});document.querySelectorAll('#answerInput,[data-pair-key],input[id^="answer-"]').forEach(input=>{input.value=''});$('checkBtn').disabled=false;$('checkBtn').textContent='Responder';$('nextBtn').style.display='none';$('solutionBtn').style.display='none';$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').focus();}}}));}
   if(result.correct){
-   const finish=await fetch(P.urls.finish,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});
-   const done=await finish.json();if(!finish.ok)throw new Error(done.error||'Não foi possível registrar o exercício.');
-   state.completed.add(e.id);updateProgress();renderNavigation();
-   $('nextBtn').style.display='inline-block';$('checkBtn').disabled=true;
-   toast('Exercício registrado · +'+(done.xp_ganho||0)+' XP · +'+(done.moedas_ganhas||0)+' moedas');
-   document.dispatchEvent(new CustomEvent('papert:phase-completed',{detail:{xp:done.xp_ganho,coins:done.moedas_ganhas,nextButton:'nextBtn'}}));
-   $('statusText') && ($('statusText').textContent='Exercício concluído. Use o botão abaixo para continuar para o próximo exercício.');
+   $('checkBtn').disabled=true;$('checkBtn').textContent='Responder';
+   $('hintBtn').style.display='none';$('solutionBtn').style.display='none';
+   $('finishBtn').style.display='inline-block';
+   const feedback=$('feedback');feedback.className='feedback feedback-card good show';feedback.innerHTML='';
+   const title=document.createElement('strong');title.textContent='Mandou bem! Resposta correta.';feedback.appendChild(title);
+   const label=document.createElement('span');label.className='feedback-explanation-label';label.textContent='ENTENDA O ACERTO';feedback.appendChild(label);
+   const explanation=document.createElement('p');explanation.className='feedback-explanation';explanation.textContent=result.feedback||'Você identificou corretamente o conceito químico.';feedback.appendChild(explanation);
+   const note=document.createElement('p');note.className='feedback-next-note';note.textContent='Acerto registrado! Clique em Finalizar exercício para receber suas recompensas.';feedback.appendChild(note);
+   document.dispatchEvent(new CustomEvent('papert:answer-correct'));
   }
  }catch(error){showFeedback(false,error.message)}
+}
+async function finalizeExercise(e){
+ const button=$('finishBtn');if(!button||button.disabled)return;
+ button.disabled=true;button.textContent='Finalizando…';
+ try{
+  const response=await fetch(P.urls.finish,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});
+  const done=await response.json();if(!response.ok)throw new Error(done.error||'Não foi possível finalizar o exercício.');
+  state.completed.add(e.id);updateProgress();renderNavigation();
+  $('nextBtn').style.display='inline-block';button.style.display='none';
+  if($('xpPill'))$('xpPill').textContent=done.xp_ganho+' XP';
+  if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(done.moedas_ganhas||0));
+  $('statusText') && ($('statusText').textContent='Exercício concluído. Use o botão abaixo para continuar para o próximo exercício.');
+  document.dispatchEvent(new CustomEvent('papert:phase-completed',{detail:{xp:done.xp_ganho,coins:done.moedas_ganhas,nextButton:'nextBtn'}}));
+ }catch(error){button.disabled=false;button.textContent='Finalizar exercício';showFeedback(false,error.message)}
 }
 function getCookie(name){const value=('; '+document.cookie).split('; '+name+'=');return value.length===2?value.pop().split(';').shift():''}
 function showFeedback(good,msg){const f=$('feedback');f.className='feedback show '+(good?'good':'bad');f.textContent=msg}
@@ -542,22 +557,23 @@ window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas
  function open(el){if(el.parentElement!==document.body)document.body.appendChild(el);el.classList.remove('hidden');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';el.querySelector('button,a')?.focus()}
  function close(el){el.classList.add('hidden');el.setAttribute('aria-hidden','true');if([overlay,correct,phase,lock].every(x=>x.classList.contains('hidden')))document.body.style.overflow=''}
  function showLoss(){open(overlay);clearTimeout(lossTimer);lossTimer=setTimeout(()=>close(overlay),3000)}
- function showLock(){const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
+ function showLock(){close(overlay);clearTimeout(lossTimer);const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
  document.addEventListener('papert:answer-wrong',event=>{
-  const detail=event.detail||{};retryAction=detail.retry||null;showLoss();
+  const detail=event.detail||{};retryAction=detail.retry||null;if(Number(detail.lives)>0)showLoss();
   setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
    if(detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){const hearts=document.createElement('div');hearts.className='feedback-hearts';const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(detail.lives)+' de '+(detail.maxLives||5)+' corações restantes');for(let i=1;i<=Number(detail.maxLives||5);i++){const heart=document.createElement('span');heart.className=i<=Number(detail.lives)?'is-full':'is-empty';heart.textContent=i<=Number(detail.lives)?'♥':'♡';if(i===Number(detail.lives)+1)heart.classList.add('is-losing');icons.appendChild(heart)}hearts.appendChild(icons);feedback.appendChild(hearts);const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(detail.lives||0)+' restante(s)';feedback.appendChild(loss)}
    if(Number(detail.lives)<=0){showLock();return}
    if(retryAction&&!feedback.querySelector('.feedback-action')){const button=document.createElement('button');button.type='button';button.className='feedback-action';button.textContent='Tentar novamente';button.onclick=()=>{const action=retryAction;retryAction=null;close(lock);feedback.classList.add('hidden');action()};feedback.appendChild(button)}
   },80);
  });
+ document.addEventListener('papert:answer-correct',()=>open(correct));
  document.addEventListener('papert:phase-completed',event=>{
   reward=event.detail||{};
   byId('phaseRewardXp').textContent='+'+Number(reward.xp||0);
   byId('phaseRewardCoins').textContent='+'+Number(reward.coins||0);
-  open(correct);
+  open(phase);
  });
- byId('correctCelebrationContinue').addEventListener('click',()=>{close(correct);if(reward){open(phase)}});
+ byId('correctCelebrationContinue').addEventListener('click',()=>{close(correct);byId('finishBtn')?.focus()});
  byId('phaseRewardContinue').addEventListener('click',()=>{
   const next=reward?.nextButton?byId(reward.nextButton):null;close(phase);reward=null;
   if(next&&!next.disabled&&next.offsetParent!==null)next.click();
