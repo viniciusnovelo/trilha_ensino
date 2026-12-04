@@ -217,10 +217,14 @@ def comprar_item(request, item_id):
                 perfil.vidas + 2,
             )
 
+        if perfil.vidas >= perfil.VIDAS_MAXIMAS:
+            perfil.proxima_vida_em = None
+
         perfil.save(
             update_fields=[
                 'moedas',
                 'vidas',
+                'proxima_vida_em',
             ]
         )
 
