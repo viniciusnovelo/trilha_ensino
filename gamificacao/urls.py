@@ -26,6 +26,11 @@ urlpatterns = [
         name='comprar_item',
     ),
     path(
+        'vidas/estado/',
+        views.estado_vidas_usuario,
+        name='estado_vidas_usuario',
+    ),
+    path(
         'perfil/',
         views.perfil_gamificacao,
         name='perfil_gamificacao',
