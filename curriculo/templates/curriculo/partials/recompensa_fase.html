@@ -1,0 +1,67 @@
+<style>
+.papert-reward-backdrop{position:fixed!important;inset:0!important;z-index:2147482500!important;display:grid;place-items:center;padding:22px;box-sizing:border-box;background:rgba(3,7,18,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.papert-reward-backdrop[hidden]{display:none!important}
+.papert-reward-card{position:relative;width:min(100%,470px);padding:34px 28px 26px;border:1px solid rgba(255,255,255,.16);border-radius:25px;text-align:center;color:#f8fafc;background:radial-gradient(ellipse at 50% 0%,rgba(34,197,94,.2),transparent 55%),linear-gradient(145deg,#172b35,#0b1728 72%);box-shadow:0 30px 100px rgba(0,0,0,.55);overflow:hidden;animation:papert-reward-in .46s cubic-bezier(.18,.85,.25,1.2) both}
+.papert-reward-emblem{display:grid;place-items:center;width:76px;height:76px;margin:6px auto 16px;border-radius:50%;color:#052e16;background:linear-gradient(145deg,#dcfce7,#4ade80);font-size:42px;font-weight:1000;box-shadow:0 0 0 9px rgba(74,222,128,.1);animation:papert-reward-pop .58s .06s cubic-bezier(.18,.9,.25,1.3) both}
+.papert-reward-kicker{margin:0 0 7px;color:#86efac;font-size:10px;font-weight:950;letter-spacing:.2em}
+.papert-reward-card h2{margin:0;color:#fff;font-size:clamp(27px,5vw,35px);font-weight:1000;letter-spacing:-.035em}
+.papert-reward-subtitle{margin:10px auto 22px;max-width:350px;color:#cbd5e1;font-size:14px;line-height:1.55}
+.papert-reward-pending,.papert-reward-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 18px}
+.papert-reward-pending>div,.papert-reward-stats>div{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.06);font-size:13px;color:#e2e8f0}
+.papert-reward-token,.papert-reward-stats span{font-size:22px}
+.papert-reward-stats>div{flex-direction:column;gap:5px}
+.papert-reward-stats strong{font-size:27px;font-weight:1000;color:#fde68a}
+.papert-reward-stats small{font-size:10px;color:#cbd5e1;font-weight:750}
+.papert-reward-button{width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:13px;color:#102018;background:linear-gradient(100deg,#86efac,#4ade80);font-size:14px;font-weight:950;cursor:pointer;box-shadow:0 8px 24px rgba(34,197,94,.2);transition:transform .18s,filter .18s}
+.papert-reward-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@keyframes papert-reward-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes papert-reward-pop{0%{opacity:0;transform:scale(.45) rotate(-18deg)}75%{opacity:1;transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@media(max-width:480px){.papert-reward-card{padding:29px 19px 21px;border-radius:21px}}
+@media(prefers-reduced-motion:reduce){.papert-reward-card,.papert-reward-emblem{animation:none!important}.papert-reward-button{transition:none}}
+</style>
+<div id="papertCorrectReward" class="papert-reward-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="papertCorrectTitle">
+ <section class="papert-reward-card">
+  <div class="papert-reward-emblem" aria-hidden="true">✓</div>
+  <p class="papert-reward-kicker">DESAFIO SUPERADO</p>
+  <h2 id="papertCorrectTitle">Mandou bem!</h2>
+  <p class="papert-reward-subtitle">Resposta correta! Você conquistou as recompensas desta fase.</p>
+  <div class="papert-reward-pending"><div><span class="papert-reward-token">⚡</span><strong>XP conquistado</strong></div><div><span class="papert-reward-token">🪙</span><strong>Moedas conquistadas</strong></div></div>
+  <button type="button" class="papert-reward-button" id="papertShowRewards">Ver minhas recompensas</button>
+ </section>
+</div>
+<div id="papertPhaseReward" class="papert-reward-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="papertPhaseTitle">
+ <section class="papert-reward-card">
+  <div class="papert-reward-emblem" aria-hidden="true">🏆</div>
+  <p class="papert-reward-kicker">MISSÃO CONCLUÍDA</p>
+  <h2 id="papertPhaseTitle">Você conseguiu!</h2>
+  <p class="papert-reward-subtitle">Continue avançando na sua jornada de aprendizagem.</p>
+  <div class="papert-reward-stats"><div><span>⚡</span><strong id="papertRewardXp">+0</strong><small>XP recebido</small></div><div><span>🪙</span><strong id="papertRewardCoins">+0</strong><small>Moedas recebidas</small></div></div>
+  <button type="button" class="papert-reward-button" id="papertRewardContinue">Continuar</button>
+ </section>
+</div>
+<script>
+(()=>{
+ const first=document.getElementById('papertCorrectReward'),second=document.getElementById('papertPhaseReward');
+ if(!first||!second)return;
+ let nextButton=null;
+ const close=el=>{el.hidden=true;if(first.hidden&&second.hidden)document.body.style.overflow=''};
+ const open=el=>{el.hidden=false;document.body.style.overflow='hidden';el.querySelector('button')?.focus()};
+ document.addEventListener('papert:phase-completed',event=>{
+  const data=event.detail||{};
+  document.getElementById('papertRewardXp').textContent='+'+Number(data.xp||0);
+  document.getElementById('papertRewardCoins').textContent='+'+Number(data.coins||0);
+  nextButton=data.nextButton||'nextBtn';
+  open(first);
+ });
+ document.getElementById('papertShowRewards').addEventListener('click',()=>{close(first);open(second)});
+ document.getElementById('papertRewardContinue').addEventListener('click',()=>{
+  close(second);
+  const button=document.getElementById(nextButton);
+  if(button&&!button.disabled&&button.offsetParent!==null)button.click();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!first.hidden){close(first)}
+  else if(event.key==='Escape'&&!second.hidden){close(second)}
+ });
+})();
+</script>
