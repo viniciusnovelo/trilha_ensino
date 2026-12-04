@@ -542,12 +542,13 @@ window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas
  function open(el){if(el.parentElement!==document.body)document.body.appendChild(el);el.classList.remove('hidden');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';el.querySelector('button,a')?.focus()}
  function close(el){el.classList.add('hidden');el.setAttribute('aria-hidden','true');if([overlay,correct,phase,lock].every(x=>x.classList.contains('hidden')))document.body.style.overflow=''}
  function showLoss(){open(overlay);clearTimeout(lossTimer);lossTimer=setTimeout(()=>close(overlay),3000)}
- function showLock(){const trail=byId('lifeLockTrail');const map=window.P?.urls?.map||window.state?.data?.trail_url||window.data?.trail_url;if(trail&&map)trail.href=map;open(lock)}
+ function showLock(){const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
  document.addEventListener('papert:answer-wrong',event=>{
   const detail=event.detail||{};retryAction=detail.retry||null;showLoss();
-  setTimeout(()=>{const feedback=byId('feedback');if(!feedback||!retryAction)return;
+  setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
+   if(detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){const hearts=document.createElement('div');hearts.className='feedback-hearts';const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(detail.lives)+' de '+(detail.maxLives||5)+' corações restantes');for(let i=1;i<=Number(detail.maxLives||5);i++){const heart=document.createElement('span');heart.className=i<=Number(detail.lives)?'is-full':'is-empty';heart.textContent=i<=Number(detail.lives)?'♥':'♡';if(i===Number(detail.lives)+1)heart.classList.add('is-losing');icons.appendChild(heart)}hearts.appendChild(icons);feedback.appendChild(hearts);const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(detail.lives||0)+' restante(s)';feedback.appendChild(loss)}
    if(Number(detail.lives)<=0){showLock();return}
-   if(!feedback.querySelector('.feedback-action')){const button=document.createElement('button');button.type='button';button.className='feedback-action';button.textContent='Tentar novamente';button.onclick=()=>{const action=retryAction;retryAction=null;close(lock);feedback.classList.add('hidden');action()};feedback.appendChild(button)}
+   if(retryAction&&!feedback.querySelector('.feedback-action')){const button=document.createElement('button');button.type='button';button.className='feedback-action';button.textContent='Tentar novamente';button.onclick=()=>{const action=retryAction;retryAction=null;close(lock);feedback.classList.add('hidden');action()};feedback.appendChild(button)}
   },80);
  });
  document.addEventListener('papert:phase-completed',event=>{
