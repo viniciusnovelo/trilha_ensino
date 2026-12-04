@@ -266,6 +266,7 @@ async function checkAnswer(e){
    state.completed.add(e.id);updateProgress();renderNavigation();
    $('nextBtn').style.display='inline-block';$('checkBtn').disabled=true;
    toast('Exercício registrado · +'+(done.xp_ganho||0)+' XP · +'+(done.moedas_ganhas||0)+' moedas');
+   document.dispatchEvent(new CustomEvent('papert:phase-completed',{detail:{xp:done.xp_ganho,coins:done.moedas_ganhas,nextButton:'nextBtn'}}));
    $('statusText') && ($('statusText').textContent='Exercício concluído. Use o botão abaixo para continuar para o próximo exercício.');
   }
  }catch(error){showFeedback(false,error.message)}
@@ -444,4 +445,5 @@ function init(){state.data=P;loadSaved();updateProgress();renderNavigation();loa
 window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas()});init();
 </script></div>{% include 'gamificacao/partials/navegacao_principal.html' with secao='materias' %}
 {% include 'curriculo/partials/entrada_questao.html' %}
+{% include 'curriculo/partials/recompensa_fase.html' %}
 </body></html>
