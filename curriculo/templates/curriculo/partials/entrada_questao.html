@@ -1,80 +1,59 @@
-<style>
-/* Entrada suave aplicada diretamente aos painéis reais da questão. */
-@keyframes papert-question-enter {
-  from { opacity: .72; transform: translateY(9px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.papert-question-enter {
-  animation: papert-question-enter 560ms cubic-bezier(.2,.75,.25,1) both;
-}
-.papert-question-enter.papert-question-enter-secondary {
-  animation-delay: 65ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .papert-question-enter {
-    animation: none !important;
-  }
-}
-</style>
 <script>
 (() => {
-  const reducedMotion = () => window.matchMedia &&
+  const reduceMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || !Element.prototype.animate) return;
 
   const physics = Boolean(
     document.getElementById('prompt') &&
     document.getElementById('exercise-title')
   );
+  const root = physics
+    ? document.querySelector('main.layout')
+    : document.getElementById('content');
+  if (!root) return;
 
-  const getPanels = () => {
-    if (physics) {
-      return Array.from(document.querySelectorAll('main.layout > .panel'));
-    }
-    const content = document.getElementById('content');
-    return content ? Array.from(content.querySelectorAll('.panel')) : [];
-  };
+  let frame = 0;
+  let animations = [];
 
-  let scheduled = false;
-  const animatePanels = () => {
-    scheduled = false;
-    if (reducedMotion()) return;
+  const getPanels = () => physics
+    ? Array.from(root.querySelectorAll(':scope > .panel'))
+    : Array.from(root.querySelectorAll('.panel')).slice(0, 2);
+
+  const playEntry = () => {
+    frame = 0;
     const panels = getPanels();
+    animations.forEach(animation => animation.cancel());
+    animations = [];
+
     panels.slice(0, 2).forEach((panel, index) => {
-      panel.classList.remove('papert-question-enter', 'papert-question-enter-secondary');
-      // Reinicia a animação mesmo quando o player reutiliza os mesmos elementos.
-      void panel.offsetWidth;
-      panel.classList.add('papert-question-enter');
-      if (index === 1) panel.classList.add('papert-question-enter-secondary');
+      animations.push(panel.animate(
+        [
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        {
+          duration: 620,
+          delay: index * 90,
+          easing: 'cubic-bezier(.2,.75,.25,1)',
+          fill: 'both'
+        }
+      ));
     });
   };
 
-  const scheduleAnimation = () => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => requestAnimationFrame(animatePanels));
+  const scheduleEntry = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(playEntry);
+    });
   };
 
-  // Captura o primeiro carregamento e qualquer questão inserida dinamicamente.
-  const contentRoot = physics ? document.querySelector('main.layout') : document.getElementById('content');
-  if (!contentRoot) return;
-  const contentObserver = new MutationObserver(records => {
-    const hasAddedContent = records.some(record =>
-      Array.from(record.addedNodes).some(node =>
-        node.nodeType === Node.ELEMENT_NODE &&
-        (node.matches('.panel, .math-lab, .chem-lab') ||
-         node.querySelector('.panel, .math-lab, .chem-lab'))
-      )
-    );
-    if (hasAddedContent) scheduleAnimation();
-  });
-  contentObserver.observe(contentRoot, { childList: true, subtree: true });
-
-  // Física atualiza o enunciado dentro dos painéis já existentes.
+  // O player de Física mantém os painéis e apenas substitui o enunciado.
   if (physics) {
     ['prompt', 'exercise-title'].forEach(id => {
-      const element = document.getElementById(id);
-      if (!element) return;
-      new MutationObserver(scheduleAnimation).observe(element, {
+      const node = document.getElementById(id);
+      if (node) new MutationObserver(scheduleEntry).observe(node, {
         childList: true,
         characterData: true,
         subtree: true
@@ -82,7 +61,13 @@
     });
   }
 
-  // Também anima o conteúdo já presente quando o script é carregado.
-  scheduleAnimation();
+  // Nos demais players, observa a renderização/substituição dos painéis.
+  new MutationObserver(records => {
+    if (records.some(record => record.addedNodes.length ||
+        record.type === 'characterData')) scheduleEntry();
+  }).observe(root, { childList: true, characterData: true, subtree: true });
+
+  // Entrada inicial, após o layout estar pronto.
+  scheduleEntry();
 })();
 </script>
