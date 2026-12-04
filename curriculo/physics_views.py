@@ -15,7 +15,11 @@ from .rewards import conceder_moedas_por_questao
 from .views import fase_esta_liberada, contexto_papel, papel_efetivo
 from .physics_engine import calculate, is_correct
 from gamificacao.models import PerfilUsuario, TentativaFase, RespostaTentativa, ProgressoFase
-from gamificacao.vidas import registrar_resposta_com_vida
+from gamificacao.vidas import (
+    registrar_resposta_com_vida,
+    obter_perfil_com_vidas_atualizadas,
+    estado_vidas,
+)
 
 
 def _question_payload(question):
@@ -50,7 +54,7 @@ def physics_player(request, fase_id):
     questions = list(fase.questoes.prefetch_related('opcoes').order_by('id'))
     if not questions or any(not q.dados_dinamicos for q in questions):
         return HttpResponseBadRequest('Esta fase não contém conteúdo dinâmico de Física.')
-    perfil, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    perfil = obter_perfil_com_vidas_atualizadas(request.user)
     if papel_efetivo(request) == 'aluno' and perfil.vidas <= 0 and not ProgressoFase.objects.filter(perfil=perfil, fase=fase, concluida=True).exists():
         return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
     attempt = TentativaFase.objects.create(
@@ -111,6 +115,8 @@ def physics_player(request, fase_id):
         'tema_fundo': perfil.tema_fundo,
         'tema_aplicado': tema_aplicado,
         'aparencia_interface': perfil.aparencia_interface,
+        'estado_vidas': estado_vidas(perfil),
+        'estado_vidas_url': reverse('estado_vidas_usuario'),
     })
     return render(request, 'curriculo/physics_player.html', contexto)
 
@@ -184,10 +190,12 @@ def physics_check_answer(request, fase_id):
             return JsonResponse({'error': 'Você está sem vidas. Aguarde a recuperação ou consulte a loja.', 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada}, status=409)
         correct = resposta_salva.correta
         feedback = resposta_salva.feedback_snapshot
+        perfil_atualizado = obter_perfil_com_vidas_atualizadas(request.user)
         return JsonResponse({'correct': correct, 'feedback': feedback, 'solution': answer.get('solution') or answer.get('explanation') or feedback,
                               'hint': '' if correct else (dynamic['challenge'].get('hint') or answer.get('hint', '')),
                               'expected_display': None if question.tipo_resposta == 'choice' else round(expected_value, answer.get('digits', 2)),
-                              'unit': answer.get('display_unit', answer.get('unit', '')), 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada})
+                              'unit': answer.get('display_unit', answer.get('unit', '')), **estado_vidas(perfil_atualizado),
+                              'resposta_ja_registrada': not resposta_criada})
     except (KeyError, TypeError, ValueError) as exc:
         return JsonResponse({'error': f'Resposta inválida: {exc}'}, status=400)
 
