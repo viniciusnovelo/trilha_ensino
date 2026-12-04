@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from django.test import TestCase
 from .math2_engine import FORMULAS, calculate
+from .math2_views import _public_math2_payload
 from .math2_import import validate_math2_source, import_math2_game
 from .models import Disciplina,Fase,Questao
 
@@ -23,6 +24,20 @@ class Math2Tests(TestCase):
   self.assertEqual(game.modulos.count(),5)
   self.assertEqual(Fase.objects.filter(modulo__disciplina=game).count(),39)
   self.assertEqual(Questao.objects.filter(fase__modulo__disciplina=game).count(),39)
+ def test_public_payload_hides_answer_keys_and_keeps_simulation(self):
+  source={
+   "challenge":{"answer":{
+    "type":"numeric","formula":"determinant_2","tolerance":0.01,
+    "solution":"det = 5","explanation":"O determinante é 5.","hint":"Use a regra de Sarrus."
+   }},
+   "simulation":{"scene":"determinant_2","parameters":[{"key":"a","value":2}]}
+  }
+  public=_public_math2_payload(source)
+  answer=public["challenge"]["answer"]
+  self.assertEqual(answer,{"type":"numeric","hint":"Use a regra de Sarrus."})
+  self.assertEqual(public["simulation"],source["simulation"])
+  self.assertIn("formula",source["challenge"]["answer"])
+
  def test_representative_formulas(self):
   self.assertEqual(calculate("euler_edges",{"vertices":8,"faces":6}),12)
   self.assertAlmostEqual(calculate("cylinder_volume",{"radius":3,"height":8}),72*3.141592653589793)
