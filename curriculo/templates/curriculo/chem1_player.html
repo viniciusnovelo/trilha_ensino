@@ -483,13 +483,29 @@ window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas
  let reward=null,retryAction=null,lossTimer=null;
  function open(el){if(el.parentElement!==document.body)document.body.appendChild(el);el.classList.remove('hidden');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';el.querySelector('button,a')?.focus()}
  function close(el){el.classList.add('hidden');el.setAttribute('aria-hidden','true');if([overlay,correct,phase,lock].every(x=>x.classList.contains('hidden')))document.body.style.overflow=''}
- function showLoss(){open(overlay);clearTimeout(lossTimer);lossTimer=setTimeout(()=>close(overlay),3000)}
- function showLock(){close(overlay);clearTimeout(lossTimer);const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
+ function pinToViewport(el,z){
+  if(el.parentElement!==document.body)document.body.appendChild(el);
+  Object.assign(el.style,{position:'fixed',inset:'0',zIndex:String(z),display:'grid',placeItems:'center',padding:'20px',width:'100vw',height:'100vh',minHeight:'100dvh',boxSizing:'border-box',margin:'0'});
+ }
+ function showLoss(lives){
+  clearTimeout(lossTimer);pinToViewport(overlay,2147482000);
+  overlay.classList.add('hidden');overlay.style.animation='none';void overlay.offsetWidth;
+  overlay.classList.remove('hidden');overlay.style.animation='';
+  overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  lossTimer=setTimeout(()=>{close(overlay);overlay.style.display='none';if(Number(lives)<=0)showLock()},3000);
+ }
+ function showLock(){
+  clearTimeout(lossTimer);close(overlay);pinToViewport(lock,2147483000);
+  lock.classList.remove('hidden');lock.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  const trail=byId('lifeLockTrail');let map=null;
+  document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});
+  if(trail&&map)trail.href=map;trail?.focus();
+ }
  document.addEventListener('papert:answer-wrong',event=>{
-  const detail=event.detail||{};retryAction=detail.retry||null;if(Number(detail.lives)>0)showLoss();
+  const detail=event.detail||{};retryAction=detail.retry||null;showLoss(detail.lives);
   setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
    if(detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){const hearts=document.createElement('div');hearts.className='feedback-hearts';const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(detail.lives)+' de '+(detail.maxLives||5)+' corações restantes');for(let i=1;i<=Number(detail.maxLives||5);i++){const heart=document.createElement('span');heart.className=i<=Number(detail.lives)?'is-full':'is-empty';heart.textContent=i<=Number(detail.lives)?'♥':'♡';if(i===Number(detail.lives)+1)heart.classList.add('is-losing');icons.appendChild(heart)}hearts.appendChild(icons);feedback.appendChild(hearts);const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(detail.lives||0)+' restante(s)';feedback.appendChild(loss)}
-   if(Number(detail.lives)<=0){showLock();return}
+   if(Number(detail.lives)<=0){return}
    if(retryAction&&!feedback.querySelector('.feedback-action')){const button=document.createElement('button');button.type='button';button.className='feedback-action';button.textContent='Tentar novamente';button.onclick=()=>{const action=retryAction;retryAction=null;close(lock);feedback.classList.add('hidden');action()};feedback.appendChild(button)}
   },80);
  });
