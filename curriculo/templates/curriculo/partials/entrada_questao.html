@@ -1,131 +1,199 @@
 <style>
-#papert-question-intro {
+#papert-mission-intro {
   position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 99999;
-  pointer-events: none;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(3, 7, 18, .78);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
   opacity: 1;
-  transition: opacity 220ms ease;
+  visibility: visible;
+  transition: opacity .38s ease, visibility .38s ease;
 }
-#papert-question-intro.is-done { opacity: 0; }
-#papert-question-intro .papert-progress-track {
-  height: 3px;
-  width: 100%;
-  background: rgba(255,255,255,.10);
+#papert-mission-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#papert-mission-intro .mission-card {
+  width: min(100%, 780px);
   overflow: hidden;
+  border: 1px solid rgba(148,163,184,.22);
+  border-radius: 22px;
+  color: #f8fafc;
+  background: linear-gradient(145deg, #151e31, #0e1728 72%);
+  box-shadow: 0 28px 90px rgba(0,0,0,.48);
+  transform: translateY(12px) scale(.985);
+  animation: papert-mission-enter .48s cubic-bezier(.2,.8,.2,1) forwards;
 }
-#papert-question-intro .papert-progress-bar {
-  height: 100%;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: left center;
-  background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
-  animation: papert-progress 820ms cubic-bezier(.4,0,.2,1) forwards;
-}
-#papert-question-intro .papert-intro-label {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-5px);
+#papert-mission-intro .mission-top {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border: 1px solid rgba(148,163,184,.24);
+  gap: 12px;
+  padding: 18px 22px 0;
+  color: #a5b4fc;
+  font: 800 12px/1.3 Inter,system-ui,sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+#papert-mission-intro .mission-tag {
+  padding: 6px 11px;
+  border: 1px solid rgba(34,197,94,.18);
   border-radius: 999px;
-  color: #e2e8f0;
-  background: rgba(15,23,42,.92);
-  box-shadow: 0 8px 24px rgba(0,0,0,.18);
-  font: 600 11px/1.2 system-ui, sans-serif;
+  color: #4ade80;
+  background: rgba(22,163,74,.12);
   letter-spacing: .04em;
-  animation: papert-label-in 240ms ease-out both;
+  white-space: nowrap;
 }
-#papert-question-intro .papert-intro-dot {
-  width: 7px;
+#papert-mission-intro .mission-content {
+  padding: 30px clamp(22px,5vw,54px) 28px;
+  text-align: center;
+}
+#papert-mission-intro .mission-symbol {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  color: #facc15;
+  font-size: 34px;
+  line-height: 1;
+  filter: drop-shadow(0 0 13px rgba(250,204,21,.28));
+}
+#papert-mission-intro .mission-phase {
+  margin: 0 0 12px;
+  color: #e2e8f0;
+  font: 900 clamp(21px,3vw,28px)/1.2 Inter,system-ui,sans-serif;
+}
+#papert-mission-intro .mission-heading {
+  margin: 0 0 12px;
+  color: #fbbf24;
+  font: 850 clamp(20px,3vw,25px)/1.25 Inter,system-ui,sans-serif;
+}
+#papert-mission-intro .mission-title {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #dbe4f0;
+  font: 500 clamp(14px,2vw,17px)/1.5 Inter,system-ui,sans-serif;
+}
+#papert-mission-intro .mission-progress {
   height: 7px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 0 3px rgba(52,211,153,.15);
+  margin: 22px 0 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(148,163,184,.28);
 }
-@keyframes papert-progress {
-  0% { transform: scaleX(0); }
-  18% { transform: scaleX(.22); }
-  62% { transform: scaleX(.78); }
-  100% { transform: scaleX(1); }
+#papert-mission-intro .mission-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#facc15,#f59e0b);
+  animation: papert-mission-progress 1.55s cubic-bezier(.35,.05,.2,1) forwards;
 }
-@keyframes papert-label-in {
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+#papert-mission-intro .mission-footer {
+  padding: 0 22px 18px;
+  color: #94a3b8;
+  text-align: center;
+  font: 500 13px/1.4 Inter,system-ui,sans-serif;
 }
-.papert-question-enter {
-  animation: papert-question-enter 620ms cubic-bezier(.22,1,.36,1) both;
+@keyframes papert-mission-enter {
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-.papert-question-enter-secondary { animation-delay: 100ms; }
-@keyframes papert-question-enter {
-  from { opacity: 0; transform: translate3d(0,18px,0); }
-  to { opacity: 1; transform: translate3d(0,0,0); }
+@keyframes papert-mission-progress {
+  to { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #papert-question-intro,
-  #papert-question-intro .papert-intro-label { animation: none !important; transition: none !important; }
-  #papert-question-intro .papert-progress-bar { animation: none !important; transform: scaleX(1); }
-  .papert-question-enter { animation: none !important; }
+@media(max-width:520px) {
+  #papert-mission-intro { padding: 14px; }
+  #papert-mission-intro .mission-card { border-radius: 17px; }
+  #papert-mission-intro .mission-top { padding: 15px 15px 0; font-size: 10px; }
+  #papert-mission-intro .mission-content { padding: 25px 19px 23px; }
+  #papert-mission-intro .mission-footer { padding: 0 15px 16px; font-size: 12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #papert-mission-intro, #papert-mission-intro .mission-card,
+  #papert-mission-intro .mission-progress-fill { animation: none !important; transition: none !important; }
+  #papert-mission-intro .mission-card { opacity: 1; transform: none; }
+  #papert-mission-intro .mission-progress-fill { width: 100%; }
 }
 </style>
 
-<div id="papert-question-intro" role="status" aria-live="polite">
-  <div class="papert-progress-track"><div class="papert-progress-bar"></div></div>
-  <div class="papert-intro-label"><span class="papert-intro-dot"></span>PREPARANDO DESAFIO</div>
+<div id="papert-mission-intro" role="status" aria-live="polite">
+  <section class="mission-card">
+    <div class="mission-top">
+      <span class="mission-brand">PAPERT • TRILHA DE ENSINO</span>
+      <span class="mission-tag">NOVA QUESTÃO</span>
+    </div>
+    <div class="mission-content">
+      <div class="mission-symbol" aria-hidden="true">⚡</div>
+      <p class="mission-phase">FASE</p>
+      <h2 class="mission-heading">Desafio iniciado!</h2>
+      <p class="mission-title">Prepare-se para o próximo desafio.</p>
+      <div class="mission-progress"><div class="mission-progress-fill"></div></div>
+    </div>
+    <div class="mission-footer">Prepare-se. Sua jornada continua!</div>
+  </section>
 </div>
 
 <script>
 (() => {
-  const intro = document.getElementById('papert-question-intro');
+  const overlay = document.getElementById('papert-mission-intro');
+  if (!overlay) return;
+
+  const textOf = selector => {
+    const node = document.querySelector(selector);
+    return node ? node.textContent.replace(/\\s+/g, ' ').trim() : '';
+  };
+  const firstText = selectors => {
+    for (const selector of selectors) {
+      const value = textOf(selector);
+      if (value) return value;
+    }
+    return '';
+  };
+
+  const subject = firstText([
+    '.game-header .brand-title',
+    '.topbar .brand',
+    '.game-header h1',
+    'header h1'
+  ]) || document.title.split(/[—|·]/)[0].trim() || 'TRILHA DE ENSINO';
+  const phase = firstText([
+    '.phase-chip',
+    '.phase-meta',
+    '.phase-label',
+    '.game-header .phase-name'
+  ]) || 'NOVA FASE';
+  const question = firstText([
+    '#exercise-title',
+    '.exercise-head h2',
+    '.content-card .exercise-title',
+    'main.layout .panel h2',
+    '.content-card h2',
+    'main h2'
+  ]);
+  const description = firstText([
+    '#prompt',
+    '.exercise-head p',
+    '.content-card .exercise-description',
+    'main.layout .panel p',
+    '.content-card p'
+  ]);
+
+  overlay.querySelector('.mission-brand').textContent = 'PAPERT • ' + subject;
+  overlay.querySelector('.mission-phase').textContent = phase.toUpperCase();
+  overlay.querySelector('.mission-title').textContent = question || description || 'Prepare-se para o próximo desafio.';
+
   const reducedMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const physics = Boolean(
-    document.getElementById('prompt') &&
-    document.getElementById('exercise-title')
-  );
-  const root = physics
-    ? document.querySelector('main.layout')
-    : document.getElementById('content');
+  const duration = reducedMotion ? 850 : 1750;
 
-  const getPanels = () => {
-    if (!root) return [];
-    return physics
-      ? Array.from(root.querySelectorAll(':scope > .panel'))
-      : Array.from(root.querySelectorAll('.panel')).slice(0, 2);
-  };
-
-  const animatePanels = () => {
-    if (reducedMotion) return;
-    getPanels().slice(0, 2).forEach((panel, index) => {
-      panel.classList.remove('papert-question-enter', 'papert-question-enter-secondary');
-      void panel.offsetWidth;
-      panel.classList.add('papert-question-enter');
-      if (index === 1) panel.classList.add('papert-question-enter-secondary');
-    });
-  };
-
-  // A faixa é um sinal visual breve de início, não uma medição do carregamento de rede.
   window.setTimeout(() => {
-    if (intro) intro.classList.add('is-done');
-    animatePanels();
-    window.setTimeout(() => intro && intro.remove(), 260);
-  }, reducedMotion ? 420 : 860);
-
-  if (!root) return;
-
-  // Física atualiza o enunciado sem substituir os painéis.
-  if (physics) {
-    ['prompt', 'exercise-title'].forEach(id => {
-      const node = document.getElementById(id);
-      if (node) new MutationObserver(() => {
-        if (!reducedMotion) {
-          window.setTimeout(animatePanels, 30);
-        }
-      }).observe(node, { childList: true, characterData: true, subtree: true });
-    });
-  }
+    overlay.classList.add('is-leaving');
+    window.setTimeout(() => overlay.remove(), 420);
+  }, duration);
 })();
 </script>
