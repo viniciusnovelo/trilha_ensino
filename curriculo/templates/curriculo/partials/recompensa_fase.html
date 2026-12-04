@@ -14,6 +14,8 @@
 .papert-reward-stats small{font-size:10px;color:#cbd5e1;font-weight:750}
 .papert-reward-button{width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:13px;color:#102018;background:linear-gradient(100deg,#86efac,#4ade80);font-size:14px;font-weight:950;cursor:pointer;box-shadow:0 8px 24px rgba(34,197,94,.2);transition:transform .18s,filter .18s}
 .papert-wrong-emblem{color:#7f1d1d;background:linear-gradient(145deg,#fee2e2,#fb7185);box-shadow:0 0 0 9px rgba(251,113,133,.1)}
+.papert-wrong-emblem{animation:papert-heart-break .72s cubic-bezier(.2,.8,.25,1.2) both}
+@keyframes papert-heart-break{0%{transform:scale(.35) rotate(-22deg);opacity:0}55%{transform:scale(1.18) rotate(10deg);opacity:1}72%{transform:scale(.94) rotate(-7deg)}100%{transform:scale(1) rotate(0);opacity:1}}
 .papert-wrong-kicker{color:#fda4af}
 .papert-wrong-button{color:#2b1115;background:linear-gradient(100deg,#fecdd3,#fb7185);box-shadow:0 8px 24px rgba(244,63,94,.2)}
 .papert-reward-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
