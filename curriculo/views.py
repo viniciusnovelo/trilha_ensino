@@ -2596,6 +2596,18 @@ def fase_detalhe(
         id=fase_id,
     )
 
+    # Sem vidas, o aluno permanece no mapa e recebe um aviso explicativo.
+    # Fases já concluídas continuam acessíveis para revisão, como antes.
+    if usuario_e_aluno(request):
+        from gamificacao.vidas import obter_perfil_com_vidas_atualizadas
+        perfil_vidas = obter_perfil_com_vidas_atualizadas(request.user)
+        fase_concluida = ProgressoFase.objects.filter(
+            perfil=perfil_vidas, fase=fase, concluida=True
+        ).exists()
+        if perfil_vidas.vidas <= 0 and not fase_concluida:
+            destino = reverse('trilha', args=[fase.modulo.disciplina_id])
+            return redirect(f'{destino}?sem_vidas=1')
+
     # Players dinâmicos específicos por jogo.
     # A verificação de Química precisa vir antes da regra de Física,
     # pois ambos os jogos utilizam codigo_fonte nas questões.
