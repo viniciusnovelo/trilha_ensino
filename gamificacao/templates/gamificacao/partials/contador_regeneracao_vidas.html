@@ -1,0 +1,43 @@
+{% if perfil.vidas < perfil.VIDAS_MAXIMAS %}
+<section class="mt-4 rounded-2xl border border-red-300/15 bg-slate-900/65 px-5 py-4" id="life-regeneration" data-seconds="{{ estado_vidas.segundos_para_proxima_vida }}" data-url="{% url 'estado_vidas_usuario' %}">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p class="text-sm font-black text-red-200">❤️ Próximo coração</p>
+      <p class="mt-1 text-sm text-white/55">Você recupera uma vida automaticamente a cada 30 minutos, até o limite de 5.</p>
+    </div>
+    <strong class="text-xl tabular-nums text-red-200" id="life-regeneration-countdown">--:--</strong>
+  </div>
+  <p class="mt-2 hidden text-sm text-emerald-300" id="life-regeneration-updated" aria-live="polite">Um coração foi recuperado!</p>
+</section>
+<script>
+(function(){
+  const box=document.getElementById('life-regeneration');
+  if(!box||box.dataset.ready==='1')return;
+  box.dataset.ready='1';
+  const output=document.getElementById('life-regeneration-countdown');
+  const notice=document.getElementById('life-regeneration-updated');
+  let seconds=Math.max(0,Number(box.dataset.seconds)||0);
+  let syncing=false;
+  const format=value=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+  const refresh=async()=>{
+    if(syncing)return;
+    syncing=true;
+    try{
+      const response=await fetch(box.dataset.url,{headers:{'X-Requested-With':'XMLHttpRequest'}});
+      if(!response.ok)throw new Error('Falha ao atualizar vidas');
+      const state=await response.json();
+      if(state.vidas>=state.vidas_maximas){box.remove();return;}
+      seconds=Math.max(0,Number(state.segundos_para_proxima_vida)||0);
+      output.textContent=format(seconds);
+      notice.classList.remove('hidden');
+    }catch(error){syncing=false;return;}
+    syncing=false;
+  };
+  output.textContent=format(seconds);
+  window.setInterval(()=>{
+    if(seconds>0){seconds-=1;output.textContent=format(seconds);}
+    if(seconds===0)refresh();
+  },1000);
+})();
+</script>
+{% endif %}
