@@ -182,23 +182,66 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
  .game-header .game-header-top>.hud{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;justify-content:center!important}
 }
 
-</style></head>
+</style><style id="math1-physics-parity">
+:root{color-scheme:dark;--page:#07111f;--page-glow:#142b45;--panel:#101f32;--panel-border:#29415e;--scene:#071525;--surface:#14263b;--text:#e5edf8;--muted:#9fb0c6;--accent:#60a5fa}
+body{background:radial-gradient(circle at top,var(--page-glow),var(--page) 58%);color:var(--text);min-height:100vh}
+.game-header{position:sticky;top:0;z-index:50;padding:12px clamp(16px,3vw,40px) 10px;background:rgba(2,6,23,.72);border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(22px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
+.game-header-inner{max-width:1440px;margin:0 auto}
+.game-header-top{min-height:54px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.game-header-top>.brand{grid-column:2;grid-row:1;justify-self:center}
+.game-header-top>.hud{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.hud-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:11px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.12);font-size:11px;font-weight:900;white-space:nowrap}
+.hud-pill.xp{color:#fde047;border-color:rgba(250,204,21,.2)}.hud-pill.coins{color:#93c5fd;border-color:rgba(96,165,250,.2)}.hud-pill.lives{color:#fda4af;border-color:rgba(251,113,133,.2)}
+.hud-life-timer{align-self:center;color:rgba(226,232,240,.72);font-size:10px;font-weight:800;white-space:nowrap}.hud-life-timer strong{color:#fda4af;font-variant-numeric:tabular-nums}
+.lives-display{display:inline-flex;align-items:center;gap:3px;margin-left:2px}.life-heart{display:inline-block;color:#64748b;font-size:17px;line-height:1;transform-origin:center}.life-heart.is-full{color:#fb7185;text-shadow:0 0 10px rgba(251,113,133,.22)}.life-heart.is-losing{animation:papert-heart-break 1.2s ease-in-out both}
+@keyframes papert-heart-break{0%,20%{opacity:1;transform:scale(1)}35%{opacity:.25;transform:scale(1.35)}50%{opacity:1;transform:scale(.9)}65%{opacity:.18;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
+.phase-progress{max-width:700px;margin:7px auto 0}.phase-meta{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.55);font-size:10px;font-weight:850;margin-bottom:5px}.phase-track{height:5px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}.phase-fill{height:100%;background:linear-gradient(90deg,#facc15,#34d399);border-radius:99px}
+.math-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);gap:22px;align-items:start}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--panel-border);border-radius:22px;padding:clamp(18px,2vw,28px);box-shadow:0 16px 50px #0003;color:var(--text)}
+.math-title{color:var(--text)}.math-objective,.math-challenge>.muted,.math-note{color:var(--muted)}
+.context{background:var(--surface);border:1px solid var(--panel-border);color:var(--muted)}
+.math-scene{background:var(--scene);border:1px solid var(--panel-border);border-radius:16px}
+.math-scene canvas{background:#f7faff;border-radius:8px}
+.param{background:var(--surface);border:1px solid var(--panel-border);border-radius:12px;color:var(--text)}
+.param-head{color:var(--muted)}.param-value{color:#facc15}.param small{color:var(--muted)}
+.readout{background:#1b344e;border:1px solid #29415e;color:#e5edf8}
+.math-prompt{color:var(--text)}
+.choice{background:#172b42;color:#e5edf8;border:1px solid #34516f}.choice.selected{border-color:#60a5fa;background:#1e4266;color:#fff}
+.answer-input{background:#071525;border:1px solid #3b5573;color:#fff}.answer-unit{color:var(--muted)}
+.btn{background:var(--accent);color:#071525;border:1px solid transparent;border-radius:10px;padding:11px 15px;font-weight:850}.btn.primary{background:#3978e8;color:#fff}.btn.soft{background:#334155;color:#f1f5f9;border-color:#475569}.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{background:#172b42;color:#e5edf8}.feedback.good{border:1px solid #16a34a}.feedback.bad{border:1px solid #d97706}
+.solution{background:#14263b;border:1px solid #29415e;color:#dbe7f5}
+.footer-note{color:#9fb0c6}
+@media(max-width:900px){.math-layout{grid-template-columns:1fr}.game-header-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.game-header-top>.brand{grid-column:2;grid-row:1}.game-header-top>.hud{grid-column:1/-1;grid-row:2;justify-self:center;justify-content:center}.phase-progress{margin-top:10px}}
+@media(max-width:600px){.game-header{padding:9px 12px}.game-header-top{gap:5px}.shell{padding:16px 10px 30px}.panel{padding:17px}.math-scene canvas{height:285px}.params{grid-template-columns:1fr}.math-prompt{font-size:18px}.hud{gap:5px}.hud-pill{padding:7px 8px;font-size:10px}.hud-life-timer{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.life-heart.is-losing{animation:none!important}}
+</style>
+</head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 <div class="app">
 {% include 'gamificacao/partials/paisagem_animada.html' %}
 <header class="game-header"><div class="game-header-inner"><div class="game-header-top">
 <div class="game-header-leading"><a class="back-link back-icon-only" href="{% url 'trilha' fase.modulo.disciplina_id %}" aria-label="Voltar ao mapa da trilha" title="Voltar ao mapa da trilha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg></a><svg class="papert-left-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Símbolo Papert"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><path d="M32 73c13-17 25-13 39-3 10 8 19 5 26-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/><g filter="url(#glow)" fill="none" stroke-width="5"><circle cx="32" cy="73" r="8" stroke="#438cff"/><circle cx="71" cy="70" r="8" stroke="#22c995"/><circle cx="98" cy="42" r="10" stroke="#ffb52e"/></g><path d="m98 35 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffcf5a"/></svg></div><div class="brand"><div class="papert-brand-copy"><p class="brand-kicker">PAPERT</p><h1 class="brand-title">Matemática 1</h1></div></div>
-<div class="hud">{% if papel_efetivo == 'aluno' %}{% include 'gamificacao/partials/controle_aparencia.html' %}{% include 'gamificacao/partials/seletor_tema.html' with tema_atual=perfil.tema_fundo %}<span class="hud-pill xp">NÍVEL {{ perfil.nivel }}</span><span class="hud-pill coins" id="coinsPill">🪙 {{ perfil.moedas }}</span><span class="hud-pill lives">❤️ {{ perfil.vidas }}</span>{% else %}<span class="hud-pill teacher">Professor</span>{% endif %}<span class="hud-pill xp" id="xpPill">0 XP</span></div>
+<div class="hud">{% if papel_efetivo == 'aluno' %}{% include 'gamificacao/partials/controle_aparencia.html' %}{% include 'gamificacao/partials/seletor_tema.html' with tema_atual=perfil.tema_fundo %}<span class="hud-pill xp">NÍVEL {{ perfil.nivel }}</span><span class="hud-pill coins" id="coinsPill">🪙 {{ perfil.moedas }}</span><span class="hud-pill lives" id="livesPill"><span aria-hidden="true">❤️</span><span id="livesCount">{{ estado_vidas.vidas }}</span><span class="lives-display" id="hudHearts" aria-label="{{ estado_vidas.vidas }} de {{ estado_vidas.vidas_maximas }} corações">{% for i in "12345" %}<span class="life-heart {% if forloop.counter <= estado_vidas.vidas %}is-full{% endif %}">{% if forloop.counter <= estado_vidas.vidas %}♥{% else %}♡{% endif %}</span>{% endfor %}</span></span><span class="hud-life-timer" id="lifeCountdown" {% if estado_vidas.vidas >= estado_vidas.vidas_maximas or estado_vidas.segundos_para_proxima_vida <= 0 %}hidden{% endif %}>+1 ❤️ em <strong id="lifeCountdownValue">--:--</strong></span>{% else %}<span class="hud-pill teacher">Professor</span>{% endif %}<span class="hud-pill xp" id="xpPill">0 XP</span></div>
 </div><div class="phase-progress"><div class="phase-meta"><span class="phase-name" id="phaseName">{{ fase.modulo.titulo|upper }}</span><span id="progressText">Exercício {{ math1_payload.phase.order }} de {{ math1_payload.phase.total_phases }}</span></div><div class="phase-track"><div class="phase-fill" id="progressFill" style="width:{% widthratio math1_payload.phase.order math1_payload.phase.total_phases 100 %}%"></div></div></div></div></header>
 <main class="shell"><div class="layout"><section id="content"><div class="content-card empty">Carregando laboratório de Matemática…</div></section></div><div class="footer-note">Progresso, tentativas e XP registrados na plataforma · Simulações didáticas esquemáticas.</div></main></div><div class="toast" id="toast"></div>
 {{ math1_payload|json_script:"math1-data" }}
 <script>
 const $=id=>document.getElementById(id);let solutionText = '';
-const state={data:null,currentId:null,params:{},selectedChoice:null,playing:true,time:0,lastFrame:0,speed:1,completed:new Set(),xp:0,raf:0};
+function newRequestKey(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+const state={data:null,currentId:null,params:{},selectedChoice:null,playing:true,time:0,lastFrame:0,speed:1,completed:new Set(),xp:0,raf:0,requestKey:newRequestKey()};
 const colors={blue:'#3978e8',cyan:'#24b8c7',green:'#159b78',amber:'#e6a23c',red:'#d95d67',ink:'#26364f',muted:'#7d8ba0',grid:'#e9eef5',pale:'#f0f5fc'};
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,d=2){if(!Number.isFinite(v))return '—';return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._timer);toast._timer=setTimeout(()=>t.classList.remove('show'),2200)}
+const lifeStateUrl="{{ estado_vidas_url }}";
+let lifeSeconds={{ estado_vidas.segundos_para_proxima_vida|default:0 }};
+let lifeRefreshPending=false;
+function formatLifeTime(seconds){const value=Math.max(0,Number(seconds)||0);return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0')}
+function renderHeartIcons(lives,animateLoss=false,previousLives=null){const container=$('hudHearts');if(!container)return;container.innerHTML='';for(let i=1;i<=5;i++){const heart=document.createElement('span');const full=i<=Number(lives);heart.className=(full?'is-full':'is-empty')+' life-heart';heart.textContent=full?'♥':'♡';if(animateLoss&&previousLives!==null&&i===Number(previousLives))heart.classList.add('is-losing');container.appendChild(heart)}}
+function applyLifeState(data,animateLoss=false){if(!data||data.vidas===undefined)return;const previous=Number($('livesCount')?.textContent??data.vidas),lives=Number(data.vidas)||0,count=$('livesCount');if(count)count.textContent=lives;renderHeartIcons(lives,animateLoss,previous);const hearts=$('hudHearts');if(hearts)hearts.setAttribute('aria-label',lives+' de '+Number(data.vidas_maximas||5)+' corações');lifeSeconds=Number(data.segundos_para_proxima_vida)||0;lifeRefreshPending=false;const timer=$('lifeCountdown');if(timer){timer.hidden=lives>=Number(data.vidas_maximas||5)||lifeSeconds<=0;if(!timer.hidden&&$('lifeCountdownValue'))$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}}
+if($('lifeCountdown')&&!$('lifeCountdown').hidden)$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds);
+window.setInterval(async()=>{if(lifeSeconds>0){lifeSeconds-=1;if($('lifeCountdownValue'))$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}if(lifeSeconds<=0&&!lifeRefreshPending&&$('lifeCountdown')&&!$('lifeCountdown').hidden){lifeRefreshPending=true;try{const response=await fetch(lifeStateUrl,{headers:{'X-Requested-With':'XMLHttpRequest'}});if(response.ok)applyLifeState(await response.json());else lifeRefreshPending=false}catch(error){lifeRefreshPending=false}}},1000);
 function current(){return state.data?.exercises.find(e=>e.id===state.currentId)}
 function xpTotal(){return state.data.exercises.reduce((s,e)=>s+(state.completed.has(e.id)?(e.completion?.xp||0):0),0)}
 function updateProgress(){$('xpPill').textContent=xpTotal()+' XP'}
@@ -225,30 +268,60 @@ case'linear_value':return val('a')*val('x')+val('b');case'linear_root':return -v
 case'polygon_vertices':return val('sides');case'rectangle_area':return val('width')*val('height');case'rectangle_perimeter':return 2*(val('width')+val('height'));case'similar_side':return val('target')*val('corresponding')/val('small');case'hypotenuse':return Math.hypot(val('a'),val('b'));case'opposite_side':return val('hyp')*Math.sin(rad(val('angle')));case'opposite_tangent':return val('adjacent')*Math.tan(rad(val('angle')));case'circle_area':return Math.PI*val('radius')**2;case'ladder_height':return Math.sqrt(Math.max(0,val('ladder')**2-val('base')**2));
 case'graph_difference':return val('end')-val('start');case'frequency_count':return [1,2,2,3,3,3,4,4,5,5,5,5].filter(v=>v===val('value')).length;case'arithmetic_mean':return (val('v1')+val('v2')+val('v3')+val('v4')+val('v5'))/5;default:return NaN}}
 async function checkAnswer(e){
- const a=e.challenge.answer,body={questao_id:state.data.question.id,parameters:state.params};
+ const a=e.challenge.answer,button=$('checkBtn');
+ if(!button||button.disabled)return;
+ const body={questao_id:state.data.question.id,parameters:state.params,request_key:state.requestKey};
  if(a.type==='choice'){if(state.selectedChoice===null){toast('Selecione uma alternativa antes de verificar.');return}body.opcao_id=state.data.question.options[state.selectedChoice].id}
  else{const input=$('answerInput');if(!input.value.trim()){toast('Digite um valor para verificar.');input.focus();return}body.valor=Number(input.value.trim().replace(',','.'))}
  const csrf=(document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))||'').split('=').slice(1).join('=');
  const endpoint='/matematica1/fase/'+state.data.phase.id+'/';
+ button.disabled=true;button.textContent='Verificando…';
  try{
   const response=await fetch(endpoint+'verificar-resposta/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},body:JSON.stringify(body)});
-  const result=await response.json();if(!response.ok){toast(result.error||'Não foi possível validar a resposta.');return}
-  if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
+  const result=await response.json();
+  if(!response.ok){
+   if(result.vidas!==undefined)applyLifeState(result);
+   if(response.status===409&&Number(result.vidas)===0)document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',hint:'Aguarde a recuperação de uma vida para continuar.',lives:0,maxLives:result.vidas_maximas||5}}));
+   else toast(result.error||'Não foi possível validar a resposta.');
+   button.disabled=false;button.textContent='Responder';return;
+  }
+  applyLifeState(result,Boolean(result.vida_perdida));
   $('solutionBtn').style.display='inline-block';
-  solutionText = result.solution || result.feedback || '';
-  $('checkBtn').disabled=true; $('checkBtn').textContent='Resposta registrada';
-  const f=$('feedback');f.className='feedback show '+(result.correct?'good':'bad');
-  let msg=result.feedback||'';if(result.expected_display!==null)msg+=' Resultado calculado: '+fmt(result.expected_display,a.digits)+' '+(result.unit||'')+'.';
+  solutionText=result.solution||result.feedback||'';
+  let msg=result.feedback||'';
+  if(result.expected_display!==null&&result.expected_display!==undefined)msg+=' Resultado calculado: '+fmt(result.expected_display,a.digits)+' '+(result.unit||'')+'.';
   if(!result.correct&&result.hint)msg+=' Dica: '+result.hint;
-  if(!result.correct){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:'Resposta incorreta.',hint:result.hint||result.feedback||'Revise o desafio e tente novamente.',lives:result.vidas,retry:async()=>{await (window.papertReplayMissionIntro?.()||Promise.resolve());state.selectedChoice=null;document.querySelectorAll('.choice,.choice-option,.option-card,[data-choice-index]').forEach(el=>{el.classList.remove('selected','active');el.setAttribute('aria-pressed','false')});document.querySelectorAll('#answerInput,[data-pair-key],input[id^="answer-"]').forEach(input=>{input.value=''});$('checkBtn').disabled=false;$('checkBtn').textContent='Responder';$('nextBtn').style.display='none';$('solutionBtn').style.display='none';$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').focus();}}}));}
-  if(result.correct){
+  const f=$('feedback');f.className='feedback show '+(result.correct?'good':'bad');
+  if(!result.correct){
+   button.textContent='Resposta registrada';
+   document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{
+    message:'Resposta incorreta.',hint:result.hint||result.feedback||'Revise o desafio e tente novamente.',
+    lives:result.vidas,maxLives:result.vidas_maximas||5,
+    retry:async()=>{
+     await (window.papertReplayMissionIntro?.()||Promise.resolve());
+     state.requestKey=newRequestKey();state.selectedChoice=null;
+     document.querySelectorAll('.choice,.choice-option,.option-card,[data-choice-index]').forEach(el=>{el.classList.remove('selected','active');el.setAttribute('aria-pressed','false')});
+     document.querySelectorAll('#answerInput,[data-pair-key],input[id^="answer-"]').forEach(input=>{input.value=''});
+     button.disabled=false;button.textContent='Responder';
+     $('nextBtn').style.display='none';$('solutionBtn').style.display='none';
+     $('feedback').className='feedback';$('feedback').textContent='';
+     const hint=$('hintBox'),solution=$('solutionBox');if(hint){hint.classList.remove('show');hint.textContent=''}if(solution){solution.classList.remove('show');solution.textContent=''}
+     button.focus();
+    }
+   }}));
+  }else{
+   button.textContent='Resposta correta ✓';
    const finish=await fetch(endpoint+'finalizar/',{method:'POST',headers:{'X-CSRFToken':decodeURIComponent(csrf)}});
-   const completed=await finish.json();if(!finish.ok){toast(completed.error||'Não foi possível finalizar o exercício.');return}
-   state.completed.add(e.id);updateProgress();$('xpPill').textContent=completed.xp_ganho+' XP';$('nextBtn').style.display='inline-block';$('checkBtn').disabled=true;$('checkBtn').textContent='Concluído ✓';msg+=' Exercício concluído! +'+completed.xp_ganho+' XP e +'+completed.moedas_ganhas+' moedas.';if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(completed.moedas_ganhas));
+   const completed=await finish.json();
+   if(!finish.ok){toast(completed.error||'Não foi possível finalizar o exercício. Clique em responder para tentar concluir novamente.');button.disabled=false;button.textContent='Concluir exercício';return}
+   state.completed.add(e.id);updateProgress();$('xpPill').textContent=completed.xp_ganho+' XP';
+   $('nextBtn').style.display='inline-block';button.disabled=true;button.textContent='Concluído ✓';
+   msg+=' Exercício concluído! +'+completed.xp_ganho+' XP e +'+completed.moedas_ganhas+' moedas.';
+   if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(completed.moedas_ganhas));
    document.dispatchEvent(new CustomEvent('papert:phase-completed',{detail:{xp:completed.xp_ganho,coins:completed.moedas_ganhas,nextButton:'nextBtn'}}));
   }
   f.innerHTML='<b>'+(result.correct?'Resposta correta! ✦':'Ainda não é isso.')+'</b><br>'+safe(msg);
- }catch(error){toast('Falha de comunicação com o servidor. Tente novamente.')}
+ }catch(error){button.disabled=false;button.textContent='Responder';toast('Falha de comunicação com o servidor. Tente novamente.')}
 }
 function updateReadouts(e){const el=$('readouts');if(!el)return;let items=[];const p=state.params;switch(e.simulation.scene){case'linear_function':items=[`f(x) = ${fmt(val('a'),1)}x ${val('b')>=0?'+':'−'} ${fmt(Math.abs(val('b')),1)}`,`inclinação: ${fmt(val('a'),1)}`];break;case'quadratic_concept':case'quadratic_roots':case'quadratic_vertex':case'quadratic_extrema':items=[`f(x) = ${fmt(val('a'),1)}x² ${val('b')>=0?'+':'−'} ${fmt(Math.abs(val('b')),1)}x ${val('c')>=0?'+':'−'} ${fmt(Math.abs(val('c')),1)}`,`Δ = ${fmt(val('b')**2-4*val('a')*val('c'),2)}`];break;case'simple_interest':items=[`J = C · i · t`,`taxa no período: ${fmt(val('rate'),1)}%`];break;case'compound_interest':items=[`M = C · (1 + i)^t`,`crescimento multiplicativo`];break;case'trig_ratios':items=[`sen(θ) = ${fmt(Math.sin(rad(val('angle'))),3)}`,`cos(θ) = ${fmt(Math.cos(rad(val('angle'))),3)}`];break;case'pythagoras':items=[`a² + b² = c²`,`catetos: ${fmt(val('a'),1)} e ${fmt(val('b'),1)}`];break;case'circle_geometry':items=[`A = πr²`,`raio: ${fmt(val('radius'),1)} m`];break;case'pa_visual':case'sequence_pa':items=[`aₙ = a₁ + (n−1)r`,`razão: ${fmt(val('difference'),1)}`];break;case'pg_visual':items=[`aₙ = a₁ · qⁿ⁻¹`,`razão: ${fmt(val('ratio'),1)}`];break;case'algorithm_flow':items=[`condição: x > 10`,`entrada: ${fmt(val('x'),0)}`];break;case'ratio_visual':items=[`razão: ${fmt(val('A'),0)} : ${fmt(val('B'),0)}`];break;case'proportion_visual':items=[`preço unitário: ${fmt(val('P1')/val('Q1'),2)} R$`];break;case'socioeconomic_rate':items=[`total observado: ${fmt(val('total'),0)}`,`parte: ${fmt(val('part'),0)}`];break;case'mean_visual':items=[`quantidade de dados: 5`,`soma observada: ${fmt(val('v1')+val('v2')+val('v3')+val('v4')+val('v5'),0)}`];break;default:items=[]}el.innerHTML=items.map(t=>`<span class="readout">${safe(t)}</span>`).join('')}
 
@@ -341,7 +414,7 @@ init();
   <div class="life-lock-icon" aria-hidden="true">💔</div>
   <h2 id="lifeLockTitle">Seus corações acabaram</h2>
   <p>Você usou seu último coração nesta tentativa. Para continuar sua jornada, volte à trilha. Seus corações se recuperam com o tempo — você também pode consultar a loja.</p>
-  <a id="lifeLockTrail" href="#">Voltar à trilha</a>
+  <a id="lifeLockTrail" href="{% url 'trilha' fase.modulo.disciplina_id %}">Voltar à trilha</a>
  </section>
 </div>
 <script>
