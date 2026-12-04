@@ -43,6 +43,12 @@ class PerfilUsuario(models.Model):
         default=5
     )
 
+    proxima_vida_em = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text='Instante previsto para recuperar o próximo coração.',
+    )
+
     # ========================================================
     # PERSONALIZAÇÃO
     # ========================================================
