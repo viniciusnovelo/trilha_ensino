@@ -462,7 +462,7 @@ init();
  function showLock(){close(overlay);clearTimeout(lossTimer);open(lock)}
  document.addEventListener('papert:answer-wrong',event=>{
   const detail=event.detail||{};retryAction=detail.retry||null;
-  if(Number(detail.lives)>0&&detail.vidaPerdida!==false)showLoss();
+  if(Number(detail.lives)>0)showLoss();
   setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
    if(detail.vidaPerdida===true&&detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){
     const hearts=document.createElement('div');hearts.className='feedback-hearts';
