@@ -122,15 +122,25 @@ def math2_finish_phase(request, fase_id):
             "status":"ok","aprovado":attempt.aprovado,
             "xp_ganho":attempt.xp_ganho,"moedas_ganhas":attempt.moedas_ganhas,
         })
-    answers=list(attempt.respostas.select_related("questao").all())
-    correct=sum(x.correta for x in answers)
-    percent=Decimal(correct*100)
-    approved=len(answers)==1 and correct==1
+    all_answers=list(
+        attempt.respostas.select_related("questao").order_by("respondida_em", "id")
+    )
+    latest_by_question={}
+    for answer in all_answers:
+        latest_by_question[answer.questao_id]=answer
+    answers=list(latest_by_question.values())
+    total=attempt.total_questoes or 1
+    correct=sum(1 for answer in answers if answer.correta)
+    total_errors=sum(1 for answer in all_answers if not answer.correta)
+    percent=(Decimal(correct)*Decimal("100")/Decimal(total)) if total else Decimal("0")
+    approved=percent>=Decimal("60") and len(answers)==total
     xp=0
-    if approved and answers[0].questao_id:
-        xp=int(answers[0].questao.dados_dinamicos.get("completion",{}).get("xp") or fase.xp_recompensa or 30)
+    if approved:
+        for answer in answers:
+            if answer.correta and answer.questao_id:
+                xp+=int(answer.questao.dados_dinamicos.get("completion",{}).get("xp",0))
     attempt.acertos=correct
-    attempt.erros=max(0,len(answers)-correct)
+    attempt.erros=total_errors
     attempt.aproveitamento=percent
     attempt.aprovado=approved
     attempt.xp_ganho=xp
@@ -153,8 +163,8 @@ def math2_finish_phase(request, fase_id):
         progress.concluida=True
         progress.data_conclusao=timezone.now()
     progress.save()
-    request.session.pop("math2_attempt_id",None)
-    request.session.pop("math2_phase_id",None)
+    # Mantém a tentativa finalizada na sessão para responder de forma idempotente
+    # caso o navegador repita a solicitação de conclusão.
     return JsonResponse({
         "status":"ok","aprovado":approved,"acertos":correct,
         "erros":attempt.erros,"total":1,"aproveitamento":float(percent),
