@@ -93,6 +93,35 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 @keyframes papert-broken-heart{0%{opacity:0;transform:scale(.25) rotate(-18deg)}45%{opacity:1;transform:scale(1.2) rotate(8deg)}65%{transform:scale(.92) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.life-heart.is-losing,.feedback-hearts-icons .is-losing,.life-loss-overlay,.life-loss-card,.life-loss-symbol{animation:none!important}.life-loss-overlay{opacity:1}}
 @media(prefers-reduced-motion:reduce){.feedback-card.good,.feedback-result-icon,.feedback-card.good::after{animation:none!important}}
+
+/* Celebração de acerto e resumo de recompensas da fase */
+.papert-reward-backdrop{position:fixed!important;inset:0!important;z-index:2147482500!important;display:grid;place-items:center;padding:22px;box-sizing:border-box;background:rgba(3,7,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.papert-reward-backdrop.hidden{display:none!important}
+.papert-reward-card{position:relative;width:min(100%,490px);padding:34px 30px 28px;border:1px solid rgba(255,255,255,.16);border-radius:26px;text-align:center;color:#f8fafc;background:radial-gradient(ellipse at 50% 0%,rgba(34,197,94,.19),transparent 55%),linear-gradient(145deg,#172b35,#0b1728 72%);box-shadow:0 30px 100px rgba(0,0,0,.55);overflow:hidden;animation:papert-reward-in .48s cubic-bezier(.18,.85,.25,1.2) both}
+.papert-reward-confetti{position:absolute;top:16px;left:0;right:0;color:rgba(134,239,172,.35);font-size:25px;letter-spacing:18px;pointer-events:none}
+.papert-reward-emblem{display:grid;place-items:center;width:76px;height:76px;margin:8px auto 16px;border-radius:50%;color:#052e16;background:linear-gradient(145deg,#dcfce7,#4ade80);font-size:42px;font-weight:1000;box-shadow:0 0 0 9px rgba(74,222,128,.10),0 12px 34px rgba(34,197,94,.22);animation:papert-reward-pop .6s .08s cubic-bezier(.18,.9,.25,1.3) both}
+.papert-reward-kicker{margin:0 0 7px;color:#86efac;font-size:10px;font-weight:950;letter-spacing:.2em}
+.papert-reward-card h2{margin:0;color:#fff;font-size:clamp(27px,5vw,36px);font-weight:1000;letter-spacing:-.035em}
+.papert-reward-subtitle{margin:10px auto 22px;max-width:350px;color:#cbd5e1;font-size:14px;line-height:1.55}
+.papert-reward-pending{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 12px}
+.papert-reward-pending>div{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.06);font-size:13px;color:#e2e8f0}
+.papert-reward-token{font-size:21px}
+.papert-reward-footnote{margin:0 auto 22px;color:#94a3b8;font-size:11px;line-height:1.5}
+.papert-reward-button{width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:13px;color:#102018;background:linear-gradient(100deg,#86efac,#4ade80);font-size:14px;font-weight:950;cursor:pointer;box-shadow:0 8px 24px rgba(34,197,94,.2);transition:transform .18s,filter .18s}
+.papert-reward-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.papert-finish-card{background:radial-gradient(ellipse at 50% 0%,rgba(250,204,21,.19),transparent 55%),linear-gradient(145deg,#302719,#111827 72%)}
+.papert-finish-emblem{color:#422006;background:linear-gradient(145deg,#fef3c7,#fbbf24);box-shadow:0 0 0 9px rgba(250,204,21,.10),0 12px 34px rgba(245,158,11,.2)}
+.papert-finish-card .papert-reward-kicker{color:#fcd34d}
+.papert-reward-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 22px}
+.papert-reward-stats>div{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 6px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.06)}
+.papert-reward-stats span{font-size:21px}
+.papert-reward-stats strong{font-size:clamp(19px,4vw,26px);font-weight:1000;color:#fde68a}
+.papert-reward-stats small{font-size:10px;color:#cbd5e1;font-weight:750}
+@keyframes papert-reward-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes papert-reward-pop{0%{opacity:0;transform:scale(.45) rotate(-18deg)}75%{opacity:1;transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@media(max-width:480px){.papert-reward-card{padding:30px 20px 22px;border-radius:21px}.papert-reward-stats{gap:6px}.papert-reward-stats>div{padding:11px 3px}.papert-reward-stats small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.papert-reward-card,.papert-reward-emblem{animation:none!important}.papert-reward-button{transition:none}}
+
 </style>
 <meta name="application-name" content="Papert">
 
@@ -215,6 +244,36 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
  </main>
 </div>
 <div id="lifeLossOverlay" class="life-loss-overlay hidden" aria-hidden="true"><section class="life-loss-card"><div class="life-loss-symbol" aria-hidden="true">💔</div><h2>Não foi dessa vez!</h2><p>Respire, revise a dica e tente novamente. Cada erro é parte da jornada.</p></section></div>
+
+<div id="correctCelebration" class="papert-reward-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="correctCelebrationTitle" aria-hidden="true">
+ <section class="papert-reward-card papert-correct-card">
+  <div class="papert-reward-confetti" aria-hidden="true">✦　✧　✦</div>
+  <div class="papert-reward-emblem" aria-hidden="true">✓</div>
+  <p class="papert-reward-kicker">DESAFIO SUPERADO</p>
+  <h2 id="correctCelebrationTitle">Mandou bem!</h2>
+  <p class="papert-reward-subtitle">Resposta correta. Você está avançando na sua jornada!</p>
+  <div class="papert-reward-pending">
+   <div><span class="papert-reward-token">⚡</span><strong>XP em jogo</strong></div>
+   <div><span class="papert-reward-token">🪙</span><strong>Moedas em jogo</strong></div>
+  </div>
+  <p class="papert-reward-footnote">As recompensas serão calculadas e creditadas ao concluir a fase.</p>
+  <button type="button" class="papert-reward-button" id="correctCelebrationContinue">Continuar</button>
+ </section>
+</div>
+<div id="phaseReward" class="papert-reward-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="phaseRewardTitle" aria-hidden="true">
+ <section class="papert-reward-card papert-finish-card">
+  <div class="papert-reward-emblem papert-finish-emblem" aria-hidden="true" id="phaseRewardEmblem">🏆</div>
+  <p class="papert-reward-kicker" id="phaseRewardKicker">MISSÃO CONCLUÍDA</p>
+  <h2 id="phaseRewardTitle">Fase finalizada!</h2>
+  <p class="papert-reward-subtitle" id="phaseRewardSubtitle"></p>
+  <div class="papert-reward-stats">
+   <div><span>⚡</span><strong id="phaseRewardXp">+0</strong><small>XP recebido</small></div>
+   <div><span>🪙</span><strong id="phaseRewardCoins">+0</strong><small>Moedas recebidas</small></div>
+   <div><span>🎯</span><strong id="phaseRewardAccuracy">0%</strong><small>Aproveitamento</small></div>
+  </div>
+  <button type="button" class="papert-reward-button" id="phaseRewardContinue">Continuar jornada</button>
+ </section>
+</div>
 <div id="lifeLock" class="life-lock-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lifeLockTitle">
  <section class="life-lock-card">
   <div class="life-lock-icon" aria-hidden="true">💔</div>
@@ -543,9 +602,17 @@ default:txt('Experimento visual',cx,150,18,'#52647d',800,'center');txt('Os contr
  function showNoLivesModal(){const modal=$('lifeLock');if(modal){if(modal.parentElement!==document.body)document.body.appendChild(modal);modal.classList.remove('hidden');Object.assign(modal.style,{position:'fixed',inset:'0',zIndex:'2147483000',display:'grid',placeItems:'center',padding:'20px',width:'100vw',height:'100vh',boxSizing:'border-box',background:'rgba(3,8,18,.82)',backdropFilter:'blur(9px)'});const link=$('lifeLockTrail');if(link)link.focus()}}
  function showWrongAnswerAnimation(){const overlay=$('lifeLossOverlay');if(!overlay)return;if(overlay.parentElement!==document.body)document.body.appendChild(overlay);overlay.classList.remove('hidden');Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'2147482000',display:'grid',placeItems:'center',padding:'20px',width:'100vw',height:'100vh',boxSizing:'border-box'});overlay.setAttribute('aria-hidden','false');window.setTimeout(()=>{overlay.classList.add('hidden');overlay.style.display='none';overlay.setAttribute('aria-hidden','true')},3000)}
  
+
+ function openRewardOverlay(id){const overlay=$(id);if(!overlay)return;if(overlay.parentElement!==document.body)document.body.appendChild(overlay);overlay.classList.remove('hidden');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';const button=overlay.querySelector('button');if(button)button.focus()}
+ function closeRewardOverlay(id){const overlay=$(id);if(!overlay)return;overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true');if($('correctCelebration').classList.contains('hidden')&&$('phaseReward').classList.contains('hidden'))document.body.style.overflow=''}
+ function showCorrectCelebration(){openRewardOverlay('correctCelebration')}
+ function showPhaseReward(){openRewardOverlay('phaseReward')}
+ $('correctCelebrationContinue').onclick=()=>{closeRewardOverlay('correctCelebration');if(index===questions.length-1)$('finish').focus();else $('next').focus()}
+ $('phaseRewardContinue').onclick=()=>{closeRewardOverlay('phaseReward');const link=$('nextExercise');if(link&&!link.classList.contains('hidden'))link.click();else window.location.href=data.trail_url}
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('correctCelebration').classList.contains('hidden')){$('correctCelebrationContinue').click()}else if(!$('phaseReward').classList.contains('hidden')){$('phaseRewardContinue').click()}}});
  function renderFeedback(result){const q=questions[index];const card=$('feedback');card.innerHTML='';card.className='feedback feedback-card '+(result.correct?'good':'bad');if(result.correct){const heading=document.createElement('div');heading.className='feedback-result-heading';const icon=document.createElement('span');icon.className='feedback-result-icon';icon.setAttribute('aria-hidden','true');icon.textContent='✓';heading.appendChild(icon);const title=document.createElement('strong');title.textContent='Mandou bem! Resposta correta.';heading.appendChild(title);card.appendChild(heading);const label=document.createElement('span');label.className='feedback-explanation-label';label.textContent='Entenda o acerto';card.appendChild(label);const message=document.createElement('p');message.className='feedback-explanation';message.textContent=result.solution||result.feedback||'Você encontrou a resposta correta!';card.appendChild(message);if(result.expected_display!==null&&result.expected_display!==undefined){const expected=document.createElement('p');expected.className='feedback-calculation';expected.textContent='✓ Resultado: '+fmt(result.expected_display)+' '+(result.unit||'');card.appendChild(expected)}const nextNote=document.createElement('p');nextNote.className='feedback-next-note';nextNote.textContent=index===questions.length-1?'Última questão respondida! Você já pode finalizar a fase.':'Acerto registrado. Continue para o próximo desafio!';card.appendChild(nextNote)}else{const title=document.createElement('strong');title.textContent='Ainda não foi dessa vez';card.appendChild(title);const message=document.createElement('p');message.textContent=result.hint||'Ajuste sua resposta e tente novamente.';card.appendChild(message)}if(result.vida_perdida){const hearts=document.createElement('div');hearts.className='feedback-hearts';const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(result.vidas)+' de '+(result.vidas_maximas||5)+' corações restantes');for(let i=1;i<=Number(result.vidas_maximas||5);i++){const heart=document.createElement('span');heart.className=i<=Number(result.vidas)?'is-full':'is-empty';heart.textContent=i<=Number(result.vidas)?'♥':'♡';if(i===Number(result.vidas)+1)heart.classList.add('is-losing');icons.appendChild(heart)}hearts.appendChild(icons);card.appendChild(hearts);const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(result.vidas||0)+' restante(s)';card.appendChild(loss)}if(!result.correct){if(Number(result.vidas)>0){const retry=document.createElement('button');retry.type='button';retry.className='feedback-action';retry.textContent='Tentar novamente';retry.onclick=async()=>{retry.disabled=true;$('feedback').classList.add('hidden');await (window.papertReplayMissionIntro?.()||Promise.resolve());answered=false;$('submit').disabled=false;document.querySelectorAll('.choice').forEach(button=>{button.disabled=false;button.classList.remove('selected')});selected=null;if(q.type==='numeric')$('numeric-value').value='';retry.disabled=false;$('submit').focus()};card.appendChild(retry)}else{showNoLivesModal()}}}
  async function sendAnswer(){const q=questions[index];if(answered)return;let body={questao_id:q.id,parameters:currentParams,request_key:requestKey};if(q.type==='choice'){if(!selected){alert('Selecione uma alternativa.');return}body.opcao_id=selected}else{const val=$('numeric-value').value;if(val===''){alert('Informe um valor.');return}body.valor=Number(val)}
-  const response=await fetch(`/fisica/fase/${data.phase.id}/verificar-resposta/`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(body)});const result=await response.json();if(!response.ok){if(response.status===409&&result.vidas!==undefined){applyLifeState(result);showNoLivesModal();return}alert(result.error||'Não foi possível validar a resposta.');return}requestKey=newRequestKey();answered=true;$('submit').disabled=true;document.querySelectorAll('.choice').forEach(x=>x.disabled=true);applyLifeState(result,Boolean(result.vida_perdida));if(!result.correct)showWrongAnswerAnimation();renderFeedback(result);$('hint').classList.add('hidden');$('next').classList.toggle('hidden',!result.correct||index===questions.length-1);$('finish').classList.toggle('hidden',!result.correct||index!==questions.length-1);
+  const response=await fetch(`/fisica/fase/${data.phase.id}/verificar-resposta/`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(body)});const result=await response.json();if(!response.ok){if(response.status===409&&result.vidas!==undefined){applyLifeState(result);showNoLivesModal();return}alert(result.error||'Não foi possível validar a resposta.');return}requestKey=newRequestKey();answered=true;$('submit').disabled=true;document.querySelectorAll('.choice').forEach(x=>x.disabled=true);applyLifeState(result,Boolean(result.vida_perdida));if(!result.correct)showWrongAnswerAnimation();renderFeedback(result);if(result.correct)showCorrectCelebration();$('hint').classList.add('hidden');$('next').classList.toggle('hidden',!result.correct||index===questions.length-1);$('finish').classList.toggle('hidden',!result.correct||index!==questions.length-1);
  }
  function getCookie(name){const value=`; ${document.cookie}`;const parts=value.split(`; ${name}=`);return parts.length===2?decodeURIComponent(parts.pop().split(';').shift()):''}
  $('playBtn').onclick=()=>{state.playing=!state.playing;$('playBtn').textContent=state.playing?'Ⅱ Pausar':'▶ Continuar'};
@@ -553,7 +620,7 @@ default:txt('Experimento visual',cx,150,18,'#52647d',800,'center');txt('Os contr
  $('resetBtn').onclick=()=>{state.time=0;current().simulation.parameters.forEach(p=>{currentParams[p.key]=p.value;const input=document.querySelector('[data-param-key="'+p.key+'"]');if(input)input.value=p.value;const label=input?.parentElement.querySelector('[data-value]');if(label)label.textContent=p.value+' '+p.unit});state.params={...currentParams};updateReadouts();state.playing=false;$('playBtn').textContent='▶ Continuar';drawCurrent()};
  window.addEventListener('resize',resizeCanvas);
  $('submit').onclick=sendAnswer;$('next').onclick=()=>{index++;render()};$('hint').onclick=()=>{const q=questions[index];$('feedback').className='feedback';$('feedback').textContent='Dica: '+q.hint};
- $('finish').onclick=async()=>{const r=await fetch(`/fisica/fase/${data.phase.id}/finalizar/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});const result=await r.json();if(!r.ok){alert(result.error||'Erro ao finalizar');return}$('feedback').className='feedback '+(result.aprovado?'good':'bad');$('feedback').textContent=`Exercício finalizado: ${result.acertos}/${result.total} acertos (${result.aproveitamento}%). ${result.aprovado?'Aprovado! XP: '+result.xp_ganho:'Você precisa de pelo menos 60% para concluir.'} Moedas recebidas: +${result.moedas_ganhas}.`;if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(result.moedas_ganhas));$('finish').disabled=true;if(result.aprovado){$('nextExercise').classList.remove('hidden');$('finish').classList.add('hidden')}};
+ $('finish').onclick=async()=>{const button=$('finish');button.disabled=true;try{const r=await fetch(`/fisica/fase/${data.phase.id}/finalizar/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});const result=await r.json();if(!r.ok){alert(result.error||'Erro ao finalizar');button.disabled=false;return}if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(result.moedas_ganhas||0));$('feedback').classList.add('hidden');$('finish').classList.add('hidden');$('phaseRewardEmblem').textContent=result.aprovado?'🏆':'🎯';$('phaseRewardKicker').textContent=result.aprovado?'MISSÃO CONCLUÍDA':'FASE FINALIZADA';$('phaseRewardTitle').textContent=result.aprovado?'Você conseguiu!':'Boa tentativa!';$('phaseRewardSubtitle').textContent=result.aprovado?'Você concluiu esta fase com sucesso. Continue sua jornada!':'Você terminou esta tentativa. São necessários pelo menos 60% para aprovar a fase.';$('phaseRewardXp').textContent='+'+Number(result.xp_ganho||0);$('phaseRewardCoins').textContent='+'+Number(result.moedas_ganhas||0);$('phaseRewardAccuracy').textContent=Math.round(Number(result.aproveitamento)||0)+'%';showPhaseReward();if(result.aprovado)$('nextExercise').classList.remove('hidden');}catch(error){alert('Não foi possível finalizar a fase. Tente novamente.');button.disabled=false}};
  render();
  state.raf=requestAnimationFrame(frame);
 })();
