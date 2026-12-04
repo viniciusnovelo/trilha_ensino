@@ -31,6 +31,7 @@
 <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-5"><p class="text-xs uppercase text-white/40 font-black">Vidas</p><p class="text-3xl font-black text-red-300 mt-2">❤️ {{ perfil.vidas }} / {{ perfil.VIDAS_MAXIMAS }}</p></div>
 <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-5"><p class="text-xs uppercase text-white/40 font-black">Nível</p><p class="text-3xl font-black text-yellow-300 mt-2">{{ perfil.nivel }}</p></div>
 </section>
+{% include 'gamificacao/partials/contador_regeneracao_vidas.html' %}
 <h2 class="text-3xl font-black mb-6">Recupere suas vidas</h2>
 <div class="grid md:grid-cols-2 gap-5">
 {% for item in itens %}<article class="bg-slate-900/80 border border-white/10 rounded-3xl p-6">
