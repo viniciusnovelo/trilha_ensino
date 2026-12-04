@@ -190,9 +190,10 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
  const $=id=>document.getElementById(id);
  const lifeStateUrl="{{ estado_vidas_url }}";
  let lifeSeconds={{ estado_vidas.segundos_para_proxima_vida|default:0 }};
+ let lifeRefreshPending=false;
  function formatLifeTime(seconds){const value=Math.max(0,Number(seconds)||0);const minutes=Math.floor(value/60);const rest=value%60;return String(minutes).padStart(2,'0')+':'+String(rest).padStart(2,'0')}
- function applyLifeState(state){if(!state)return;const pill=$('livesPill'),timer=$('lifeCountdown');if(pill)pill.textContent='❤️ '+state.vidas;lifeSeconds=Number(state.segundos_para_proxima_vida)||0;if(timer){timer.hidden=state.vidas>=state.vidas_maximas||lifeSeconds<=0;if(!timer.hidden)$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}}
- window.setInterval(async()=>{if(lifeSeconds>0){lifeSeconds-=1;if($('lifeCountdownValue'))$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}if(lifeSeconds<=0){try{const response=await fetch(lifeStateUrl,{headers:{'X-Requested-With':'XMLHttpRequest'}});if(response.ok)applyLifeState(await response.json())}catch(error){/* O servidor sincroniza a vida na próxima interação. */}}},1000);
+ function applyLifeState(state){if(!state)return;const pill=$('livesPill'),timer=$('lifeCountdown');if(pill)pill.textContent='❤️ '+state.vidas;lifeSeconds=Number(state.segundos_para_proxima_vida)||0;lifeRefreshPending=false;if(timer){timer.hidden=state.vidas>=state.vidas_maximas||lifeSeconds<=0;if(!timer.hidden)$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}}
+ window.setInterval(async()=>{if(lifeSeconds>0){lifeSeconds-=1;if($('lifeCountdownValue'))$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}if(lifeSeconds<=0&&!lifeRefreshPending&&$('lifeCountdown')&&!$('lifeCountdown').hidden){lifeRefreshPending=true;try{const response=await fetch(lifeStateUrl,{headers:{'X-Requested-With':'XMLHttpRequest'}});if(response.ok)applyLifeState(await response.json());else lifeRefreshPending=false}catch(error){lifeRefreshPending=false;}}},1000);
  const state={params:{},time:0,playing:true,lastFrame:0};
  function current(){return questions[index]}
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
