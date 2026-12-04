@@ -155,12 +155,14 @@
     return '';
   };
 
+  const titleSubject = document.title.includes('—')
+    ? document.title.split('—').slice(1).join('—').replace(/·\\s*Papert/i, '').trim()
+    : '';
   const subject = firstText([
     '.game-header .brand-title',
-    '.topbar .brand',
     '.game-header h1',
     'header h1'
-  ]) || document.title.split(/[—|·]/)[0].trim() || 'TRILHA DE ENSINO';
+  ]) || titleSubject || 'TRILHA DE ENSINO';
   const phase = firstText([
     '.phase-chip',
     '.phase-meta',
