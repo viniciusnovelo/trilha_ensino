@@ -1,82 +1,131 @@
+<style>
+#papert-question-intro {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+#papert-question-intro.is-done { opacity: 0; }
+#papert-question-intro .papert-progress-track {
+  height: 3px;
+  width: 100%;
+  background: rgba(255,255,255,.10);
+  overflow: hidden;
+}
+#papert-question-intro .papert-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+  animation: papert-progress 820ms cubic-bezier(.4,0,.2,1) forwards;
+}
+#papert-question-intro .papert-intro-label {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-5px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid rgba(148,163,184,.24);
+  border-radius: 999px;
+  color: #e2e8f0;
+  background: rgba(15,23,42,.92);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  font: 600 11px/1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
+  animation: papert-label-in 240ms ease-out both;
+}
+#papert-question-intro .papert-intro-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52,211,153,.15);
+}
+@keyframes papert-progress {
+  0% { transform: scaleX(0); }
+  18% { transform: scaleX(.22); }
+  62% { transform: scaleX(.78); }
+  100% { transform: scaleX(1); }
+}
+@keyframes papert-label-in {
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.papert-question-enter {
+  animation: papert-question-enter 620ms cubic-bezier(.22,1,.36,1) both;
+}
+.papert-question-enter-secondary { animation-delay: 100ms; }
+@keyframes papert-question-enter {
+  from { opacity: 0; transform: translate3d(0,18px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #papert-question-intro,
+  #papert-question-intro .papert-intro-label { animation: none !important; transition: none !important; }
+  #papert-question-intro .papert-progress-bar { animation: none !important; transform: scaleX(1); }
+  .papert-question-enter { animation: none !important; }
+}
+</style>
+
+<div id="papert-question-intro" role="status" aria-live="polite">
+  <div class="papert-progress-track"><div class="papert-progress-bar"></div></div>
+  <div class="papert-intro-label"><span class="papert-intro-dot"></span>PREPARANDO DESAFIO</div>
+</div>
+
 <script>
 (() => {
+  const intro = document.getElementById('papert-question-intro');
   const reducedMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion || !Element.prototype.animate) return;
-
-  const isPhysics = Boolean(
+  const physics = Boolean(
     document.getElementById('prompt') &&
     document.getElementById('exercise-title')
   );
-  const root = isPhysics
+  const root = physics
     ? document.querySelector('main.layout')
     : document.getElementById('content');
+
+  const getPanels = () => {
+    if (!root) return [];
+    return physics
+      ? Array.from(root.querySelectorAll(':scope > .panel'))
+      : Array.from(root.querySelectorAll('.panel')).slice(0, 2);
+  };
+
+  const animatePanels = () => {
+    if (reducedMotion) return;
+    getPanels().slice(0, 2).forEach((panel, index) => {
+      panel.classList.remove('papert-question-enter', 'papert-question-enter-secondary');
+      void panel.offsetWidth;
+      panel.classList.add('papert-question-enter');
+      if (index === 1) panel.classList.add('papert-question-enter-secondary');
+    });
+  };
+
+  // A faixa é um sinal visual breve de início, não uma medição do carregamento de rede.
+  window.setTimeout(() => {
+    if (intro) intro.classList.add('is-done');
+    animatePanels();
+    window.setTimeout(() => intro && intro.remove(), 260);
+  }, reducedMotion ? 420 : 860);
+
   if (!root) return;
 
-  let animationFrame = 0;
-  let animations = [];
-
-  const panels = () => isPhysics
-    ? Array.from(root.querySelectorAll(':scope > .panel'))
-    : Array.from(root.querySelectorAll('.panel')).slice(0, 2);
-
-  const playEntry = () => {
-    animationFrame = 0;
-    const targets = panels();
-    animations.forEach(animation => animation.cancel());
-    animations = [];
-
-    targets.slice(0, 2).forEach((panel, index) => {
-      animations.push(panel.animate(
-        [
-          { opacity: 0, transform: 'translate3d(0, 22px, 0)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0)' }
-        ],
-        {
-          duration: 720,
-          delay: index * 110,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'both'
-        }
-      ));
-    });
-  };
-
-  const scheduleEntry = (delay = 0) => {
-    if (animationFrame) cancelAnimationFrame(animationFrame);
-    window.setTimeout(() => {
-      animationFrame = requestAnimationFrame(() => {
-        animationFrame = requestAnimationFrame(playEntry);
-      });
-    }, delay);
-  };
-
-  // A primeira entrada ocorre após a página terminar de montar e pintar o layout.
-  const firstEntry = () => scheduleEntry(180);
-  if (document.readyState === 'complete') {
-    firstEntry();
-  } else {
-    window.addEventListener('load', firstEntry, { once: true });
-  }
-  // pageshow cobre retorno pelo histórico e restauração do navegador.
-  window.addEventListener('pageshow', () => scheduleEntry(180));
-
-  // Física mantém os painéis e atualiza os textos ao trocar de exercício.
-  if (isPhysics) {
+  // Física atualiza o enunciado sem substituir os painéis.
+  if (physics) {
     ['prompt', 'exercise-title'].forEach(id => {
       const node = document.getElementById(id);
-      if (node) new MutationObserver(() => scheduleEntry(80)).observe(node, {
-        childList: true,
-        characterData: true,
-        subtree: true
-      });
+      if (node) new MutationObserver(() => {
+        if (!reducedMotion) {
+          window.setTimeout(animatePanels, 30);
+        }
+      }).observe(node, { childList: true, characterData: true, subtree: true });
     });
   }
-
-  // Nos outros players, detecta a substituição dinâmica dos painéis.
-  new MutationObserver(records => {
-    if (records.some(record => record.addedNodes.length ||
-        record.type === 'characterData')) scheduleEntry(80);
-  }).observe(root, { childList: true, characterData: true, subtree: true });
 })();
 </script>
