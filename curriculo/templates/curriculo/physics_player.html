@@ -71,6 +71,27 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 .back-link{margin-left:76px}
 @media(max-width:760px){.papert-left-logo{left:14px;width:48px;height:48px;min-width:48px;max-width:48px}.back-link{margin-left:54px}}
 
+
+.lives-display{display:inline-flex;align-items:center;gap:3px;margin-left:2px}
+.life-heart{display:inline-block;color:#64748b;font-size:17px;line-height:1;transform-origin:center}
+.life-heart.is-full{color:#fb7185;text-shadow:0 0 10px rgba(251,113,133,.22)}
+.life-heart.is-losing{animation:papert-heart-break .82s ease-in-out both}
+@keyframes papert-heart-break{0%,20%{opacity:1;transform:scale(1)}35%{opacity:.25;transform:scale(1.35)}50%{opacity:1;transform:scale(.9)}65%{opacity:.18;transform:scale(1.18)}100%{opacity:.12;transform:scale(.45)}}
+.feedback-hearts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 4px;padding:10px 12px;border-radius:11px;background:rgba(2,6,23,.26)}
+.feedback-hearts-label{font-size:12px;font-weight:850;color:#dbeafe}
+.feedback-hearts-icons{display:flex;gap:5px;font-size:22px;line-height:1}
+.feedback-hearts-icons .is-full{color:#fb7185;filter:drop-shadow(0 0 5px #fb718544)}
+.feedback-hearts-icons .is-empty{color:#94a3b8}
+.feedback-hearts-icons .is-losing{animation:papert-heart-break .82s ease-in-out both}
+.life-loss-overlay{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:20px;background:rgba(3,7,18,.72);backdrop-filter:blur(8px);opacity:0;animation:papert-miss-in .22s ease-out forwards}
+.life-loss-card{width:min(100%,440px);padding:30px 26px;text-align:center;border:1px solid rgba(251,113,133,.36);border-radius:23px;background:linear-gradient(145deg,#251b2a,#101d31);box-shadow:0 28px 90px rgba(0,0,0,.55);animation:papert-miss-card .5s cubic-bezier(.2,.85,.2,1) both}
+.life-loss-symbol{font-size:76px;line-height:1;margin-bottom:16px;color:#fb7185;filter:drop-shadow(0 0 20px rgba(251,113,133,.45));animation:papert-broken-heart .95s ease-in-out both}
+.life-loss-card h2{margin:0 0 8px;color:#fda4af;font-size:24px}
+.life-loss-card p{margin:0;color:#dbe4f0;font-size:14px;line-height:1.5}
+@keyframes papert-miss-in{to{opacity:1}}
+@keyframes papert-miss-card{0%{opacity:0;transform:translateY(24px) scale(.82)}65%{opacity:1;transform:translateY(-4px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes papert-broken-heart{0%{opacity:0;transform:scale(.25) rotate(-18deg)}45%{opacity:1;transform:scale(1.2) rotate(8deg)}65%{transform:scale(.92) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.life-heart.is-losing,.feedback-hearts-icons .is-losing,.life-loss-overlay,.life-loss-card,.life-loss-symbol{animation:none!important}.life-loss-overlay{opacity:1}}
 </style>
 <meta name="application-name" content="Papert">
 
@@ -161,7 +182,7 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
           {% if modo_teste_ativo %}<span class="hud-pill test">🧪 TESTE</span>{% endif %}
           <span class="hud-pill xp">NÍVEL {{ perfil.nivel }}</span>
           <span class="hud-pill coins" id="coinsPill">🪙 {{ perfil.moedas }}</span>
-          <span class="hud-pill lives" id="livesPill">❤️ {{ estado_vidas.vidas }}</span>
+          <span class="hud-pill lives" id="livesPill"><span aria-hidden="true">❤️</span><span id="livesCount">{{ estado_vidas.vidas }}</span><span class="lives-display" id="hudHearts" aria-label="{{ estado_vidas.vidas }} de 5 corações">{% for i in "12345" %}<span class="life-heart {% if forloop.counter <= estado_vidas.vidas %}is-full{% endif %}">{% if forloop.counter <= estado_vidas.vidas %}♥{% else %}♡{% endif %}</span>{% endfor %}</span></span>
           <span class="hud-life-timer" id="lifeCountdown" {% if estado_vidas.segundos_para_proxima_vida <= 0 %}hidden{% endif %}>+1 ❤️ em <strong id="lifeCountdownValue">--:--</strong></span>
         {% else %}
           <span class="hud-pill teacher">Professor</span>
@@ -192,6 +213,7 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
   </section>
  </main>
 </div>
+<div id="lifeLossOverlay" class="life-loss-overlay hidden" aria-hidden="true"><section class="life-loss-card"><div class="life-loss-symbol" aria-hidden="true">💔</div><h2>Não foi dessa vez!</h2><p>Respire, revise a dica e tente novamente. Cada erro é parte da jornada.</p></section></div>
 <div id="lifeLock" class="life-lock-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lifeLockTitle">
  <section class="life-lock-card">
   <div class="life-lock-icon" aria-hidden="true">💔</div>
@@ -212,7 +234,8 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
  let lifeSeconds={{ estado_vidas.segundos_para_proxima_vida|default:0 }};
  let lifeRefreshPending=false;
  function formatLifeTime(seconds){const value=Math.max(0,Number(seconds)||0);const minutes=Math.floor(value/60);const rest=value%60;return String(minutes).padStart(2,'0')+':'+String(rest).padStart(2,'0')}
- function applyLifeState(state){if(!state)return;const pill=$('livesPill'),timer=$('lifeCountdown');if(pill)pill.textContent='❤️ '+state.vidas;lifeSeconds=Number(state.segundos_para_proxima_vida)||0;lifeRefreshPending=false;if(timer){timer.hidden=state.vidas>=state.vidas_maximas||lifeSeconds<=0;if(!timer.hidden)$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}}
+ function renderHeartIcons(containerId,lives,animateLoss=false,previousLives=null){const container=$(containerId);if(!container)return;container.innerHTML='';for(let i=1;i<=5;i++){const heart=document.createElement('span');const full=i<=Number(lives);heart.className=(full?'is-full':'is-empty')+' life-heart';heart.textContent=full?'♥':'♡';if(animateLoss&&previousLives!==null&&i===Number(previousLives))heart.classList.add('is-losing');container.appendChild(heart)}}
+ function applyLifeState(state,animateLoss=false){if(!state)return;const previous=Number($('livesCount')?.textContent||state.vidas);const lives=Number(state.vidas)||0;const count=$('livesCount');if(count)count.textContent=lives;renderHeartIcons('hudHearts',lives,animateLoss,previous);const display=$('hudHearts');if(display)display.setAttribute('aria-label',lives+' de '+(state.vidas_maximas||5)+' corações');lifeSeconds=Number(state.segundos_para_proxima_vida)||0;lifeRefreshPending=false;const timer=$('lifeCountdown');if(timer){timer.hidden=lives>=state.vidas_maximas||lifeSeconds<=0;if(!timer.hidden)$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}}
  window.setInterval(async()=>{if(lifeSeconds>0){lifeSeconds-=1;if($('lifeCountdownValue'))$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}if(lifeSeconds<=0&&!lifeRefreshPending&&$('lifeCountdown')&&!$('lifeCountdown').hidden){lifeRefreshPending=true;try{const response=await fetch(lifeStateUrl,{headers:{'X-Requested-With':'XMLHttpRequest'}});if(response.ok)applyLifeState(await response.json());else lifeRefreshPending=false}catch(error){lifeRefreshPending=false;}}},1000);
  const state={params:{},time:0,playing:true,lastFrame:0};
  function current(){return questions[index]}
