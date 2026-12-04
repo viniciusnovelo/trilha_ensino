@@ -20,6 +20,7 @@
 <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-5"><p class="text-xs uppercase text-white/40 font-black">Moedas</p><p class="text-3xl font-black text-blue-300 mt-2">🪙 {{ perfil.moedas }}</p></div>
 <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-5"><p class="text-xs uppercase text-white/40 font-black">Vidas</p><p class="text-3xl font-black text-red-300 mt-2">❤️ {{ perfil.vidas }}</p></div>
 </section>
+{% include 'gamificacao/partials/contador_regeneracao_vidas.html' %}
 <section class="bg-slate-900/75 border border-white/10 rounded-3xl p-7"><div class="flex justify-between text-sm"><span class="text-white/50">Próximo nível</span><span class="font-black">{{ perfil.xp_no_nivel }} / {{ perfil.XP_POR_NIVEL }}</span></div><div class="h-4 bg-black/30 rounded-full mt-3 overflow-hidden"><div class="h-full bg-gradient-to-r from-yellow-400 to-orange-500" style="width:{{ perfil.progresso_nivel }}%"></div></div><p class="text-white/45 text-sm mt-3">Faltam {{ perfil.xp_faltante }} XP.</p></section>
 <section class="bg-slate-900/75 border border-white/10 rounded-3xl p-7"><p class="text-xs uppercase text-white/40 font-black">Personalização</p><div class="mt-3"><p class="text-xs text-white/40 font-bold">Paisagem</p><h2 class="text-2xl font-black mt-1">{{ perfil.get_tema_fundo_display }}</h2><p class="text-white/45 text-sm mt-2">Altere pelo botão 🎨 e explore as paisagens animadas.</p></div></section>
 </main></div>{% include 'gamificacao/partials/navegacao_principal.html' with secao='perfil' %}
