@@ -124,6 +124,33 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
 .life-lock-card{width:min(100%,460px);padding:28px;border:1px solid rgba(251,113,133,.42);border-radius:22px;background:linear-gradient(145deg,#251b2a,#17263b);box-shadow:0 28px 90px #0009;text-align:center}
 .life-lock-icon{font-size:38px;margin-bottom:10px}.life-lock-card h2{margin:0 0 10px;color:#fda4af;font-size:23px}.life-lock-card p{margin:0 0 20px;color:#d8e2ef;line-height:1.6}.life-lock-card a{display:inline-flex;justify-content:center;padding:12px 18px;border-radius:11px;background:#fda4af;color:#321824;font-weight:900;text-decoration:none}
 
+
+/* Padronização do desafio com o player oficial de Física 1 */
+.challenge-actions .btn.primary{background:var(--accent)!important;color:#071525!important;border:0!important;border-radius:10px!important;padding:12px 18px!important;font-size:13px!important;font-weight:800!important;box-shadow:none!important}
+.challenge-actions .btn.soft{background:#334155!important;color:#f8fafc!important;border:1px solid #475569!important;border-radius:10px!important;padding:12px 18px!important;font-size:13px!important;font-weight:800!important}
+.challenge-actions .btn:hover{transform:translateY(-1px)}
+.feedback{display:none;margin-top:14px;padding:14px;border:1px solid #d97706!important;border-radius:12px!important;background:#172b42!important;color:#e5edf8!important;font-size:13px!important;line-height:1.6!important;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.feedback.show{display:grid!important;gap:9px}
+.feedback.good{border-color:#16a34a!important;background:linear-gradient(135deg,rgba(20,83,45,.34),rgba(23,43,66,.96) 62%)!important;color:#e2f8e9!important}
+.feedback.bad{border-color:#d97706!important;background:#172b42!important;color:#e5edf8!important}
+.feedback-card strong{color:#fbbf24!important;font-size:14px}
+.feedback-card.good strong{color:#86efac!important}
+.feedback-card p{margin:0}
+.feedback-explanation-label{color:#a7f3d0;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.feedback-explanation{color:#e2f8e9;line-height:1.65}
+.feedback-calculation{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;padding:8px 11px;border:1px solid rgba(134,239,172,.18);border-radius:10px;background:rgba(20,83,45,.22);color:#dcfce7;font-weight:800}
+.feedback-next-note{color:#a7f3d0;font-size:12px;font-weight:750}
+.feedback-action{justify-self:start;background:#334155!important;color:#fff!important;border:1px solid #64748b!important;border-radius:9px!important;padding:9px 13px!important;font-weight:800!important;cursor:pointer}
+.feedback-hearts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 4px;padding:10px 12px;border-radius:11px;background:rgba(2,6,23,.26)}
+.feedback-hearts-label{font-size:12px;font-weight:850;color:#dbeafe}
+.feedback-hearts-icons{display:flex;gap:5px;font-size:22px;line-height:1}
+.feedback-hearts-icons .is-full{color:#fb7185}.feedback-hearts-icons .is-empty{color:#94a3b8}
+.feedback-life-loss{padding:8px 10px;border-radius:9px;background:rgba(251,113,133,.13);color:#fda4af;font-size:13px;font-weight:900}
+.life-lock-backdrop{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center!important;padding:20px!important;width:100vw!important;height:100vh!important;box-sizing:border-box!important;background:rgba(3,8,18,.82)!important;backdrop-filter:blur(9px)!important}
+.life-lock-backdrop.hidden{display:none!important}
+.life-lock-card{width:min(100%,460px)!important;margin:auto!important}
+.life-loss-overlay{position:fixed!important;inset:0!important;z-index:2147482000!important;display:grid!important;place-items:center!important;padding:20px!important;width:100vw!important;height:100vh!important;box-sizing:border-box!important}
+
 </style>
 <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}"><meta name="application-name" content="Papert">
 
@@ -212,7 +239,7 @@ $('playBtn').addEventListener('click',togglePlay);$('resetBtn').addEventListener
 $('content').querySelectorAll('[data-param]').forEach(input=>input.addEventListener('input',ev=>{const key=ev.target.dataset.param,pdef=e.simulation.parameters.find(p=>p.key===key);state.params[key]=Number(ev.target.value);if(e.id==='mat1-geo-08'&&key==='ladder'){const baseInput=$('content').querySelector('[data-param="base"]');if(baseInput){baseInput.max=Math.min(9,state.params.ladder-1);if(state.params.base>=state.params.ladder){state.params.base=state.params.ladder-1;baseInput.value=state.params.base;$('value-base').textContent=fmt(state.params.base,decimals(e.simulation.parameters.find(x=>x.key==='base').step))+' m'}}}if(e.id==='mat1-geo-08'&&key==='base'&&state.params.base>=state.params.ladder){state.params.base=state.params.ladder-1;ev.target.value=state.params.base} $('value-'+key).textContent=fmt(state.params[key],decimals(pdef.step))+' '+pdef.unit;clearFeedback();updateReadouts(e);drawCurrent()}));
 $('content').querySelectorAll('[data-choice]').forEach(label=>label.addEventListener('click',()=>{state.selectedChoice=Number(label.dataset.choice);$('content').querySelectorAll('[data-choice]').forEach(x=>x.classList.toggle('selected',x===label));label.querySelector('input').checked=true;clearFeedback()}));if(a.type==='numeric')$('answerInput').addEventListener('keydown',ev=>{if(ev.key==='Enter')checkAnswer(e)});updateReadouts(e);updateTransport();}
 function decimals(step){const s=String(step);return s.includes('.')?s.split('.')[1].length:0}
-function clearFeedback(){const f=$('feedback');if(f){f.className='feedback';f.innerHTML=''}const c=$('checkBtn');if(c){c.disabled=false;c.textContent='Verificar resposta'}}
+function clearFeedback(){const f=$('feedback');if(f){f.className='feedback';f.innerHTML=''}const c=$('checkBtn');if(c){c.disabled=false;c.textContent='Responder'}}
 function togglePlay(){state.playing=!state.playing;updateTransport()}function updateTransport(){const b=$('playBtn');if(!b)return;b.textContent=state.playing?'Ⅱ Pausar':'▶ Continuar';$('sceneStatus').textContent=state.playing?'Animação em execução':'Animação pausada'}
 function toggleHint(){const e=current(),box=$('hintBox');box.classList.toggle('show');box.innerHTML=box.classList.contains('show')?`<b>Dica:</b> ${safe(e.challenge.answer.hint||'Observe as relações entre as grandezas apresentadas na simulação.')}`:''}
 function toggleSolution(){const box=$('solutionBox');box.classList.toggle('show');if(!box.classList.contains('show')){box.innerHTML='';return}box.innerHTML='<b>Resolução:</b> '+safe(solutionText||'A resolução ficará disponível após o envio da resposta.');}
@@ -278,7 +305,7 @@ async function checkAnswer(e){
   $('solutionBtn').style.display='inline-block';
   solutionText = result.solution || result.feedback || '';
   $('checkBtn').disabled=true; $('checkBtn').textContent='Resposta registrada';
-  const f=$('feedback');f.className='feedback show '+(result.correct?'good':'bad');let msg=result.feedback||'';
+  const f=$('feedback');f.className='feedback feedback-card show '+(result.correct?'good':'bad');let msg=result.feedback||'';
   if(result.expected_display!==null&&result.expected_display!==undefined){const expected=typeof result.expected_display==='object'?Object.entries(result.expected_display).map(([k,v])=>k+': '+fmt(v,a.digits)).join(' · '):result.expected_display;msg+=' Resultado calculado: '+expected+' '+(result.unit||'')+'.'}
   if(!result.correct&&result.hint)msg+=' Dica: '+result.hint;
   if(!result.correct){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:'Resposta incorreta.',hint:result.hint||result.feedback||'Revise o desafio e tente novamente.',lives:result.vidas,retry:async()=>{await (window.papertReplayMissionIntro?.()||Promise.resolve());state.selectedChoice=null;document.querySelectorAll('.choice,.choice-option,.option-card,[data-choice-index]').forEach(el=>{el.classList.remove('selected','active');el.setAttribute('aria-pressed','false')});document.querySelectorAll('#answerInput,[data-pair-key],input[id^="answer-"]').forEach(input=>{input.value=''});$('checkBtn').disabled=false;$('checkBtn').textContent='Responder';$('nextBtn').style.display='none';$('solutionBtn').style.display='none';$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').focus();}}}));}
@@ -286,7 +313,12 @@ async function checkAnswer(e){
    state.completed.add(e.id);updateProgress();$('xpPill').textContent=completed.xp_ganho+' XP';$('nextBtn').style.display='inline-block';$('checkBtn').disabled=true;$('checkBtn').textContent='Concluído ✓';msg+=' Exercício concluído! +'+completed.xp_ganho+' XP e +'+completed.moedas_ganhas+' moedas.';if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(completed.moedas_ganhas));
    document.dispatchEvent(new CustomEvent('papert:phase-completed',{detail:{xp:completed.xp_ganho,coins:completed.moedas_ganhas,nextButton:'nextBtn'}}));
   }
-  f.innerHTML='<b>'+(result.correct?'Resposta correta! ✦':'Ainda não é isso.')+'</b><br>'+safe(msg);
+  f.innerHTML='';
+  const title=document.createElement('strong');title.textContent=result.correct?'Mandou bem! Resposta correta.':'Ainda não foi dessa vez';f.appendChild(title);
+  if(result.correct){const label=document.createElement('span');label.className='feedback-explanation-label';label.textContent='Entenda o acerto';f.appendChild(label)}
+  const explanation=document.createElement('p');explanation.className=result.correct?'feedback-explanation':'';explanation.textContent=result.correct?(result.solution||result.feedback||'Você encontrou a resposta correta!'):(result.hint||result.feedback||'Ajuste sua resposta e tente novamente.');f.appendChild(explanation);
+  if(result.expected_display!==null&&result.expected_display!==undefined){const expectedText=typeof result.expected_display==='object'?Object.entries(result.expected_display).map(([k,v])=>k+': '+fmt(v,a.digits)).join(' · '):String(result.expected_display);const calculation=document.createElement('p');calculation.className='feedback-calculation';calculation.textContent='✓ Resultado: '+expectedText+' '+(result.unit||'');f.appendChild(calculation)}
+  if(result.correct){const note=document.createElement('p');note.className='feedback-next-note';note.textContent='Acerto registrado. Continue para o próximo desafio!';f.appendChild(note)}
  }catch(error){toast('Falha de comunicação com o servidor. Tente novamente.')}
 }
 function updateReadouts(e){const el=$('readouts');if(!el)return;let items=[];const p=state.params;switch(e.simulation.scene){case'linear_function':items=[`f(x) = ${fmt(val('a'),1)}x ${val('b')>=0?'+':'−'} ${fmt(Math.abs(val('b')),1)}`,`inclinação: ${fmt(val('a'),1)}`];break;case'quadratic_concept':case'quadratic_roots':case'quadratic_vertex':case'quadratic_extrema':items=[`f(x) = ${fmt(val('a'),1)}x² ${val('b')>=0?'+':'−'} ${fmt(Math.abs(val('b')),1)}x ${val('c')>=0?'+':'−'} ${fmt(Math.abs(val('c')),1)}`,`Δ = ${fmt(val('b')**2-4*val('a')*val('c'),2)}`];break;case'simple_interest':items=[`J = C · i · t`,`taxa no período: ${fmt(val('rate'),1)}%`];break;case'compound_interest':items=[`M = C · (1 + i)^t`,`crescimento multiplicativo`];break;case'trig_ratios':items=[`sen(θ) = ${fmt(Math.sin(rad(val('angle'))),3)}`,`cos(θ) = ${fmt(Math.cos(rad(val('angle'))),3)}`];break;case'pythagoras':items=[`a² + b² = c²`,`catetos: ${fmt(val('a'),1)} e ${fmt(val('b'),1)}`];break;case'circle_geometry':items=[`A = πr²`,`raio: ${fmt(val('radius'),1)} m`];break;case'pa_visual':case'sequence_pa':items=[`aₙ = a₁ + (n−1)r`,`razão: ${fmt(val('difference'),1)}`];break;case'pg_visual':items=[`aₙ = a₁ · qⁿ⁻¹`,`razão: ${fmt(val('ratio'),1)}`];break;case'algorithm_flow':items=[`condição: x > 10`,`entrada: ${fmt(val('x'),0)}`];break;case'ratio_visual':items=[`razão: ${fmt(val('A'),0)} : ${fmt(val('B'),0)}`];break;case'proportion_visual':items=[`preço unitário: ${fmt(val('P1')/val('Q1'),2)} R$`];break;case'socioeconomic_rate':items=[`total observado: ${fmt(val('total'),0)}`,`parte: ${fmt(val('part'),0)}`];break;case'mean_visual':items=[`quantidade de dados: 5`,`soma observada: ${fmt(val('v1')+val('v2')+val('v3')+val('v4')+val('v5'),0)}`];break;default:items=[]}el.innerHTML=items.map(t=>`<span class="readout">${safe(t)}</span>`).join('')}
@@ -405,9 +437,9 @@ init();
  function open(el){if(el.parentElement!==document.body)document.body.appendChild(el);el.classList.remove('hidden');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';el.querySelector('button,a')?.focus()}
  function close(el){el.classList.add('hidden');el.setAttribute('aria-hidden','true');if([overlay,correct,phase,lock].every(x=>x.classList.contains('hidden')))document.body.style.overflow=''}
  function showLoss(){open(overlay);clearTimeout(lossTimer);lossTimer=setTimeout(()=>close(overlay),3000)}
- function showLock(){const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
+ function showLock(){close(overlay);clearTimeout(lossTimer);const trail=byId('lifeLockTrail');let map=null;document.querySelectorAll('script[type="application/json"]').forEach(node=>{if(map)return;try{const data=JSON.parse(node.textContent);map=data.urls?.map||data.trail_url||data.map_url||null}catch(error){}});if(trail&&map)trail.href=map;open(lock)}
  document.addEventListener('papert:answer-wrong',event=>{
-  const detail=event.detail||{};retryAction=detail.retry||null;showLoss();
+  const detail=event.detail||{};retryAction=detail.retry||null;if(Number(detail.lives)>0)showLoss();
   setTimeout(()=>{const feedback=byId('feedback');if(!feedback)return;
    if(detail.lives!==undefined&&!feedback.querySelector('.feedback-hearts')){const hearts=document.createElement('div');hearts.className='feedback-hearts';const label=document.createElement('span');label.className='feedback-hearts-label';label.textContent='Suas vidas';hearts.appendChild(label);const icons=document.createElement('div');icons.className='feedback-hearts-icons';icons.setAttribute('aria-label',Number(detail.lives)+' de '+(detail.maxLives||5)+' corações restantes');for(let i=1;i<=Number(detail.maxLives||5);i++){const heart=document.createElement('span');heart.className=i<=Number(detail.lives)?'is-full':'is-empty';heart.textContent=i<=Number(detail.lives)?'♥':'♡';if(i===Number(detail.lives)+1)heart.classList.add('is-losing');icons.appendChild(heart)}hearts.appendChild(icons);feedback.appendChild(hearts);const loss=document.createElement('div');loss.className='feedback-life-loss';loss.textContent='−1 coração · '+Number(detail.lives||0)+' restante(s)';feedback.appendChild(loss)}
    if(Number(detail.lives)<=0){showLock();return}
