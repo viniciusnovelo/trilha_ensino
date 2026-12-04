@@ -203,8 +203,8 @@ def math1_finish_phase(request, fase_id):
         progress.concluida=True
         progress.data_conclusao=timezone.now()
     progress.save()
-    request.session.pop("math1_attempt_id",None)
-    request.session.pop("math1_phase_id",None)
+    # Mantém a referência da tentativa finalizada na sessão para que uma
+    # repetição do POST de conclusão retorne o mesmo resultado sem duplicar recompensas.
     return JsonResponse({
         "status":"ok","aprovado":approved,"acertos":correct,
         "erros":attempt.erros,"total":1,"aproveitamento":float(percent),
