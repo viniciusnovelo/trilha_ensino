@@ -210,6 +210,9 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
  .game-header .game-header-top>.hud{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;justify-content:center!important}
 }
 
+
+/* O overlay de perda de vida só pode aparecer após uma resposta incorreta. */
+.life-loss-overlay.hidden{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;animation:none!important}
 </style></head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 <div class="app">
