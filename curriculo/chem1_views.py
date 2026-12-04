@@ -130,12 +130,13 @@ def chem1_check_answer(request,fase_id):
             resposta_salva, vidas_atualizadas, resposta_criada, sem_vidas = registrar_resposta_com_vida(
             attempt, q, {'opcao_escolhida':chosen,'texto_questao_snapshot':q.enunciado,'texto_opcao_snapshot':chosen.texto if chosen else '','correta':correct,'tipo_resposta_snapshot':'choice' if kind in {'choice','dynamic_choice'} else 'numeric','resposta_snapshot':submitted,'resposta_correta_snapshot':snapshot,'parametros_snapshot':params,'feedback_snapshot':feedback},
             consumir_vida=(papel_efetivo(request) == 'aluno'),
+            request_key=payload.get('request_key'),
         )
         if sem_vidas:
-            return JsonResponse({'error': 'Você está sem vidas. Aguarde a recuperação ou consulte a loja.', 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada}, status=409)
+            return JsonResponse({'error': 'Você está sem vidas. Aguarde a recuperação ou consulte a loja.', 'vidas': vidas_atualizadas, 'vidas_maximas': PerfilUsuario.VIDAS_MAXIMAS, 'resposta_ja_registrada': not resposta_criada}, status=409)
         correct = resposta_salva.correta
         feedback = resposta_salva.feedback_snapshot
-        return JsonResponse({'correct':correct,'feedback':feedback, 'solution': answer.get('solution') or answer.get('explanation') or feedback,'hint':'' if correct else answer.get('hint',''),'unit':answer.get('display_unit',answer.get('unit','')), 'vidas': vidas_atualizadas, 'resposta_ja_registrada': not resposta_criada})
+        return JsonResponse({'correct':correct,'feedback':feedback, 'solution': answer.get('solution') or answer.get('explanation') or feedback,'hint':'' if correct else answer.get('hint',''),'unit':answer.get('display_unit',answer.get('unit','')), 'vidas': vidas_atualizadas, 'vidas_maximas': PerfilUsuario.VIDAS_MAXIMAS, 'vida_perdida': bool(not correct and resposta_criada and papel_efetivo(request) == 'aluno'), 'resposta_ja_registrada': not resposta_criada})
     except (KeyError,TypeError,ValueError,ZeroDivisionError) as exc: return JsonResponse({'error':f'Resposta inválida: {exc}'},status=400)
 
 @login_required
@@ -148,14 +149,21 @@ def chem1_finish_phase(request,fase_id):
     if not aid or request.session.get('chem1_phase_id')!=fase.pk: return JsonResponse({'error':'Tentativa não encontrada.'},status=409)
     attempt=get_object_or_404(TentativaFase.objects.select_for_update(),pk=aid,perfil__usuario=request.user,fase=fase)
     if attempt.finalizada_em: return JsonResponse({'status':'ok','aprovado':attempt.aprovado,'moedas_ganhas':attempt.moedas_ganhas,'xp_ganho':attempt.xp_ganho})
-    answers=list(attempt.respostas.select_related('questao').all()); correct=sum(a.correta for a in answers); approved=len(answers)==1 and correct==1; percent=Decimal(correct*100)
-    xp=int(answers[0].questao.dados_dinamicos.get('completion',{}).get('xp') or fase.xp_recompensa or 30) if approved and answers else 0
-    attempt.acertos=correct; attempt.erros=max(0,len(answers)-correct); attempt.aproveitamento=percent; attempt.aprovado=approved; attempt.xp_ganho=xp; attempt.finalizada_em=timezone.now()
+    all_answers=list(attempt.respostas.select_related('questao').order_by('respondida_em','id'))
+    latest_by_question={}
+    for answer in all_answers: latest_by_question[answer.questao_id]=answer
+    answers=list(latest_by_question.values()); total=attempt.total_questoes or 1
+    correct=sum(1 for answer in answers if answer.correta)
+    total_errors=sum(1 for answer in all_answers if not answer.correta)
+    percent=(Decimal(correct)*Decimal('100')/Decimal(total)) if total else Decimal('0')
+    approved=percent>=Decimal('60') and len(answers)==total
+    xp=sum(int(answer.questao.dados_dinamicos.get('completion',{}).get('xp',0)) for answer in answers if approved and answer.correta and answer.questao_id)
+    attempt.acertos=correct; attempt.erros=total_errors; attempt.aproveitamento=percent; attempt.aprovado=approved; attempt.xp_ganho=xp; attempt.finalizada_em=timezone.now()
     attempt.save(update_fields=['acertos','erros','aproveitamento','aprovado','xp_ganho','finalizada_em'])
     coins=conceder_moedas_por_questao(attempt,answers) if approved else 0
     if approved: attempt.perfil.xp_total+=xp; attempt.perfil.save(update_fields=['xp_total'])
     progress,_=ProgressoFase.objects.get_or_create(perfil=attempt.perfil,fase=fase)
     progress.tentativas+=1; progress.erros+=attempt.erros; progress.data_ultima_tentativa=timezone.now(); progress.melhor_aproveitamento=max(progress.melhor_aproveitamento,percent)
     if approved: progress.concluida=True; progress.data_conclusao=timezone.now()
-    progress.save(); request.session.pop('chem1_attempt_id',None); request.session.pop('chem1_phase_id',None)
+    progress.save()
     return JsonResponse({'status':'ok','aprovado':approved,'acertos':correct,'erros':attempt.erros,'total':1,'aproveitamento':float(percent),'xp_ganho':xp,'moedas_ganhas':coins})
