@@ -230,7 +230,7 @@ def chem3_finish_phase(request, fase_id):
     correct = sum(item.correta for item in answers)
     approved = len(answers) == 1 and correct == 1
     percent = Decimal(100 if approved else 0)
-    xp = int(answers[0].questao.dados_dinamicos.get('completion', {}).get('xp', fase.xp_recompensa)) if approved and answers else 0
+    xp = int(answers[0].questao.dados_dinamicos.get('completion', {}).get('xp') or fase.xp_recompensa or 30) if approved and answers else 0
     attempt.acertos = correct
     attempt.erros = max(0, len(answers) - correct)
     attempt.aproveitamento = percent
