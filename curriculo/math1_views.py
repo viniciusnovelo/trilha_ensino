@@ -74,7 +74,9 @@ def math1_check_answer(request, fase_id):
     attempt=get_object_or_404(TentativaFase,pk=aid,perfil__usuario=request.user,fase=fase,finalizada_em__isnull=True)
     try:
         payload=json.loads(request.body or "{}")
-        request_key = uuid.UUID(str(payload["request_key"])) if payload.get("request_key") else None
+        if not payload.get("request_key"):
+            return JsonResponse({"error": "Chave de envio ausente. Atualize a página e tente novamente."}, status=400)
+        request_key = uuid.UUID(str(payload["request_key"]))
         question=get_object_or_404(Questao,pk=int(payload["questao_id"]),fase=fase)
         data=question.dados_dinamicos; answer=data["challenge"]["answer"]
         specs=data["simulation"]["parameters"]; allowed={x["key"]:x for x in specs}
