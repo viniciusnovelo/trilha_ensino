@@ -221,7 +221,7 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
 {{ math2_payload|json_script:"math2-data" }}
 <script>
 const $=id=>document.getElementById(id);let solutionText = '';
-const state={data:null,currentId:null,params:{},selectedChoice:null,playing:true,time:0,lastFrame:0,speed:1,completed:new Set(),xp:0,raf:0};
+function newRequestKey(){return window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}\nconst state={data:null,currentId:null,params:{},selectedChoice:null,playing:true,time:0,lastFrame:0,speed:1,completed:new Set(),xp:0,raf:0,requestKey:newRequestKey()};
 const colors={blue:'#3978e8',cyan:'#24b8c7',green:'#159b78',amber:'#e6a23c',red:'#d95d67',ink:'#26364f',muted:'#7d8ba0',grid:'#e9eef5',pale:'#f0f5fc'};
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,d=2){if(!Number.isFinite(v))return '—';return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -282,7 +282,7 @@ case'half_life_amount':return val('initial')*Math.pow(.5,val('time')/val('half')
 case'logarithm_inverse':return Math.pow(val('base'),val('exponent'));
 default:return NaN}}
 async function checkAnswer(e){
- const a=e.challenge.answer,body={questao_id:state.data.question.id,parameters:state.params};
+ const a=e.challenge.answer,body={questao_id:state.data.question.id,parameters:state.params,request_key:state.requestKey};
  if(a.type==='choice'){if(state.selectedChoice===null){toast('Selecione uma alternativa antes de verificar.');return}body.opcao_id=state.data.question.options[state.selectedChoice].id}
  else{const input=$('answerInput');if(!input.value.trim()){toast('Digite um valor para verificar.');input.focus();return}body.valor=Number(input.value.trim().replace(',','.'))}
  const csrf=(document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))||'').split('=').slice(1).join('=');
@@ -290,14 +290,14 @@ async function checkAnswer(e){
  try{
   const response=await fetch(endpoint+'verificar-resposta/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':decodeURIComponent(csrf)},body:JSON.stringify(body)});
   const result=await response.json();if(!response.ok){toast(result.error||'Não foi possível validar a resposta.');return}
-  if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
+  state.requestKey=newRequestKey();\n  if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
   $('solutionBtn').style.display='inline-block';
   solutionText = result.solution || result.feedback || '';
   $('checkBtn').disabled=true; $('checkBtn').textContent='Resposta registrada';
   const f=$('feedback');f.className='feedback feedback-card show '+(result.correct?'good':'bad');
   let msg=result.feedback||'';if(result.expected_display!==null)msg+=' Resultado calculado: '+fmt(result.expected_display,a.digits)+' '+(result.unit||'')+'.';
   if(!result.correct&&result.hint)msg+=' Dica: '+result.hint;
-  if(!result.correct){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:'Resposta incorreta.',hint:result.hint||result.feedback||'Revise o desafio e tente novamente.',lives:result.vidas,retry:async()=>{await (window.papertReplayMissionIntro?.()||Promise.resolve());state.selectedChoice=null;document.querySelectorAll('.choice,.choice-option,.option-card,[data-choice-index]').forEach(el=>{el.classList.remove('selected','active');el.setAttribute('aria-pressed','false')});document.querySelectorAll('#answerInput,[data-pair-key],input[id^="answer-"]').forEach(input=>{input.value=''});$('checkBtn').disabled=false;$('checkBtn').textContent='Responder';$('nextBtn').style.display='none';$('solutionBtn').style.display='none';$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').focus();}}}));}
+  if(!result.correct){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:'Resposta incorreta.',hint:result.hint||result.feedback||'Revise o desafio e tente novamente.',lives:result.vidas,retry:async()=>{await (window.papertReplayMissionIntro?.()||Promise.resolve());state.requestKey=newRequestKey();state.selectedChoice=null;document.querySelectorAll('.choice,.choice-option,.option-card,[data-choice-index]').forEach(el=>{el.classList.remove('selected','active');el.setAttribute('aria-pressed','false')});document.querySelectorAll('#answerInput,[data-pair-key],input[id^="answer-"]').forEach(input=>{input.value=''});$('checkBtn').disabled=false;$('checkBtn').textContent='Responder';$('nextBtn').style.display='none';$('solutionBtn').style.display='none';$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').focus();}}}));}
   if(result.correct){
    const finish=await fetch(endpoint+'finalizar/',{method:'POST',headers:{'X-CSRFToken':decodeURIComponent(csrf)}});
    const completed=await finish.json();if(!finish.ok){toast(completed.error||'Não foi possível finalizar o exercício.');return}
