@@ -27,6 +27,7 @@ from gamificacao.vidas import (
 PHYSICS1_SIMULATION_DESCRIPTIONS = {
     'fis1-din-01': 'A animação mostra o ônibus durante a frenagem e o movimento relativo do passageiro.',
     'fis1-din-02': 'Duas setas opostas variam de tamanho conforme o estudante ajusta as forças.',
+    'fis1-din-04': 'Os dois carrinhos partem lado a lado; setas e deslocamentos permitem comparar seus movimentos.',
     'fis1-din-05': 'Os gases são lançados para trás e o foguete se desloca para a frente; os vetores indicam as interações entre eles.',
     'fis1-din-06': 'Os patinadores se afastam em sentidos opostos após o empurrão.',
     'fis1-ene-01': 'A simulação alterna a parede imóvel e a caixa em movimento para permitir comparar as situações.',
