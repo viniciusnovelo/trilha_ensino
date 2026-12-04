@@ -1,45 +1,88 @@
 <style>
-/* Entrada suave compartilhada: dá contexto de início sem interromper a resolução. */
+/* Entrada suave aplicada diretamente aos painéis reais da questão. */
 @keyframes papert-question-enter {
   from { opacity: .72; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.question-entry-animate .panel {
-  animation: papert-question-enter 520ms cubic-bezier(.2,.75,.25,1) both;
+.papert-question-enter {
+  animation: papert-question-enter 560ms cubic-bezier(.2,.75,.25,1) both;
 }
-.question-entry-animate .panel:nth-child(2) { animation-delay: 55ms; }
+.papert-question-enter.papert-question-enter-secondary {
+  animation-delay: 65ms;
+}
 @media (prefers-reduced-motion: reduce) {
-  .question-entry-animate .panel { animation: none !important; }
+  .papert-question-enter {
+    animation: none !important;
+  }
 }
 </style>
 <script>
 (() => {
-  const isPhysics = Boolean(document.getElementById('prompt') && document.getElementById('exercise-title'));
-  const target = isPhysics ? document.querySelector('main.layout') : document.getElementById('content');
-  if (!target) return;
+  const reducedMotion = () => window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let frame = 0;
-  const animateEntry = () => {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    target.classList.remove('question-entry-animate');
-    if (frame) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      target.classList.add('question-entry-animate');
-      window.setTimeout(() => target.classList.remove('question-entry-animate'), 700);
+  const physics = Boolean(
+    document.getElementById('prompt') &&
+    document.getElementById('exercise-title')
+  );
+
+  const getPanels = () => {
+    if (physics) {
+      return Array.from(document.querySelectorAll('main.layout > .panel'));
+    }
+    const content = document.getElementById('content');
+    return content ? Array.from(content.querySelectorAll('.panel')) : [];
+  };
+
+  let scheduled = false;
+  const animatePanels = () => {
+    scheduled = false;
+    if (reducedMotion()) return;
+    const panels = getPanels();
+    panels.slice(0, 2).forEach((panel, index) => {
+      panel.classList.remove('papert-question-enter', 'papert-question-enter-secondary');
+      // Reinicia a animação mesmo quando o player reutiliza os mesmos elementos.
+      void panel.offsetWidth;
+      panel.classList.add('papert-question-enter');
+      if (index === 1) panel.classList.add('papert-question-enter-secondary');
     });
   };
 
-  if (isPhysics) {
-    const prompt = document.getElementById('prompt');
-    const title = document.getElementById('exercise-title');
-    const observer = new MutationObserver(animateEntry);
-    observer.observe(prompt, { childList: true, characterData: true, subtree: true });
-    observer.observe(title, { childList: true, characterData: true, subtree: true });
-    if (prompt.textContent.trim() || title.textContent.trim()) animateEntry();
-  } else {
-    const observer = new MutationObserver(animateEntry);
-    observer.observe(target, { childList: true });
-    if (target.children.length) animateEntry();
+  const scheduleAnimation = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => requestAnimationFrame(animatePanels));
+  };
+
+  // Captura o primeiro carregamento e qualquer questão inserida dinamicamente.
+  const contentRoot = physics ? document.querySelector('main.layout') : document.getElementById('content');
+  if (!contentRoot) return;
+  const contentObserver = new MutationObserver(records => {
+    const hasAddedContent = records.some(record =>
+      Array.from(record.addedNodes).some(node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        (node.matches('.panel, .math-lab, .chem-lab') ||
+         node.querySelector('.panel, .math-lab, .chem-lab'))
+      )
+    );
+    if (hasAddedContent) scheduleAnimation();
+  });
+  contentObserver.observe(contentRoot, { childList: true, subtree: true });
+
+  // Física atualiza o enunciado dentro dos painéis já existentes.
+  if (physics) {
+    ['prompt', 'exercise-title'].forEach(id => {
+      const element = document.getElementById(id);
+      if (!element) return;
+      new MutationObserver(scheduleAnimation).observe(element, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+    });
   }
+
+  // Também anima o conteúdo já presente quando o script é carregado.
+  scheduleAnimation();
 })();
 </script>
