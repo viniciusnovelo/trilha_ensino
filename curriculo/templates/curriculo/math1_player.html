@@ -242,6 +242,9 @@ body{background:radial-gradient(circle at top,var(--page-glow),var(--page) 58%);
 @media(max-width:900px){.math-layout{grid-template-columns:1fr}.game-header-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.game-header-top>.brand{grid-column:2;grid-row:1}.game-header-top>.hud{grid-column:1/-1;grid-row:2;justify-self:center;justify-content:center}.phase-progress{margin-top:10px}}
 @media(max-width:600px){.game-header{padding:9px 12px}.game-header-top{gap:5px}.shell{padding:16px 10px 30px}.panel{padding:17px}.math-scene canvas{height:285px}.params{grid-template-columns:1fr}.math-prompt{font-size:18px}.hud{gap:5px}.hud-pill{padding:7px 8px;font-size:10px}.hud-life-timer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.life-heart.is-losing{animation:none!important}}
+
+/* O overlay de perda de vida só pode aparecer após uma resposta incorreta. */
+.life-loss-overlay.hidden{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;animation:none!important}
 </style>
 </head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
