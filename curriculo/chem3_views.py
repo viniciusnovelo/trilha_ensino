@@ -16,7 +16,7 @@ from .rewards import conceder_moedas_por_questao
 from .views import fase_esta_liberada, contexto_papel, papel_efetivo
 from .chem3_engine import calculate, is_correct
 from gamificacao.models import PerfilUsuario, TentativaFase, RespostaTentativa, ProgressoFase
-from gamificacao.vidas import registrar_resposta_com_vida
+from gamificacao.vidas import registrar_resposta_com_vida, obter_perfil_com_vidas_atualizadas, estado_vidas
 
 
 def _safe_exercise(question, completed_ids):
@@ -46,7 +46,7 @@ def chem3_player(request, fase_id):
     if not fase_esta_liberada(request, fase):
         return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
 
-    perfil, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    perfil = obter_perfil_com_vidas_atualizadas(request.user)
     if papel_efetivo(request) == 'aluno' and perfil.vidas <= 0 and not ProgressoFase.objects.filter(perfil=perfil, fase=fase, concluida=True).exists():
         return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
     all_phases = list(
@@ -109,6 +109,8 @@ def chem3_player(request, fase_id):
         'tema_aplicado': perfil.tema_fundo if papel_efetivo(request) == 'aluno' else fase.modulo.disciplina.tema,
         'aparencia_interface': perfil.aparencia_interface,
         'chem3_payload': payload,
+        'estado_vidas': estado_vidas(perfil),
+        'estado_vidas_url': reverse('estado_vidas_usuario'),
     })
     return render(request, 'curriculo/chem3_player.html', context)
 
