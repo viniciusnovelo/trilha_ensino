@@ -247,7 +247,7 @@ function val(k,def=0){return Number(state.params[k]??def)}
 function loadSaved(){state.completed=new Set(P.completed_ids||[])}
 function saveProgress(){}
 function xpTotal(){return state.data.exercises.reduce((s,e)=>s+(state.completed.has(e.id)?(e.completion?.xp||0):0),0)}
-function updateProgress(){$('xpPill').textContent=xpTotal()+' XP'}
+function updateProgress(){}
 function renderNavigation(){const nav=$('navigation');nav.innerHTML=state.data.phases.map(p=>`<div class="phase"><button class="phase-button ${current()?.phase===p.number?'active':''}" data-phase="${p.number}"><span class="phase-number">${p.number}</span><span><span class="phase-title">${safe(p.title)}</span><span class="phase-sub">${p.exercise_count} exercícios</span></span></button><div class="exercise-list">${p.exercise_ids.map(id=>{const e=state.data.exercises.find(x=>x.id===id);return `<button class="exercise-link ${id===state.currentId?'active':''} ${state.completed.has(id)?'done':''}" data-id="${id}"><span class="exercise-dot"></span><span>${e.exercise_number}. ${safe(e.title)}</span></button>`}).join('')}</div></div>`).join('');nav.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>loadExercise(b.dataset.id)));nav.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click',()=>{const first=state.data.phases.find(p=>p.number===Number(b.dataset.phase))?.exercise_ids[0];if(first)loadExercise(first)}))}
 function loadExercise(id){const e=state.data.exercises.find(x=>x.id===id);if(!e)return;if(e.phase_id!==P.active_phase_id){window.location.href='/fase/'+e.phase_id+'/';return;}state.currentId=id;state.params=Object.fromEntries(e.simulation.parameters.map(p=>[p.key,p.value]));state.selectedChoice=null;renderNavigation();renderExercise();resizeCanvas()}
 function decimals(step){const s=String(step);return s.includes('.')?s.split('.')[1].length:0}
@@ -348,7 +348,7 @@ async function finalizeExercise(e){
   const done=await response.json();if(!response.ok)throw new Error(done.error||'Não foi possível finalizar o exercício.');
   state.completed.add(e.id);updateProgress();renderNavigation();
   $('nextBtn').style.display='inline-block';button.style.display='none';
-  if($('xpPill'))$('xpPill').textContent=done.xp_ganho+' XP';
+  if($('xpPill'))
   if($('coinsPill'))$('coinsPill').textContent='🪙 '+(Number($('coinsPill').textContent.replace(/[^0-9]/g,''))+Number(done.moedas_ganhas||0));
   $('statusText') && ($('statusText').textContent='Exercício concluído. Use o botão abaixo para continuar para o próximo exercício.');
   document.dispatchEvent(new CustomEvent('papert:phase-completed',{detail:{xp:done.xp_ganho,coins:done.moedas_ganhas,nextButton:'nextBtn'}}));
