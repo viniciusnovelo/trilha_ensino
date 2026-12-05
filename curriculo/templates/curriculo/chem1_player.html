@@ -222,7 +222,7 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
 <div class="app">
 {% include 'gamificacao/partials/paisagem_animada.html' %}
 {% url 'trilha' fase.modulo.disciplina_id as cabecalho_volta %}{% widthratio module_phase_order module_phase_total 100 as cabecalho_progresso_percentual %}
-{% include 'gamificacao/partials/cabecalho_padrao.html' with cabecalho_papel=papel_efetivo cabecalho_preview=False cabecalho_titulo=fase.modulo.disciplina.nome cabecalho_volta=cabecalho_volta cabecalho_progresso_rotulo=fase.modulo.titulo|upper cabecalho_progresso_ordem=module_phase_order cabecalho_progresso_total=module_phase_total cabecalho_progresso_texto_id="progressText" cabecalho_progresso_fill_id="progressFill" cabecalho_progresso_percentual=cabecalho_progresso_percentual cabecalho_mostrar_xp=True cabecalho_xp_valor=chem1_payload.xp_total %}
+{% include 'gamificacao/partials/cabecalho_padrao.html' with cabecalho_papel=papel_efetivo cabecalho_preview=False cabecalho_titulo=fase.modulo.disciplina.nome cabecalho_volta=cabecalho_volta cabecalho_progresso_rotulo=fase.modulo.titulo|upper cabecalho_progresso_ordem=module_phase_order cabecalho_progresso_total=module_phase_total cabecalho_progresso_texto_id="progressText" cabecalho_progresso_fill_id="progressFill" cabecalho_progresso_percentual=cabecalho_progresso_percentual %}
 <main class="shell">
 <nav id="navigation" class="chem-navigation" aria-label="Navegação dos exercícios"></nav>
 <div id="content"><div class="panel empty">Carregando laboratório de Química…</div></div>
