@@ -315,8 +315,8 @@ async function checkAnswer(e){
  else {const raw=$('answerInput')?.value;if(raw==null||raw.trim()===''){showFeedback(false,'Digite um valor numérico.');return}body.value=Number(raw.replace(',','.'));}
  try{
   const response=await fetch(P.urls.check,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(body)});
-  const result=await response.json();if(!response.ok){if(result.vidas!==undefined){const pill=document.querySelector('.hud-pill.lives');if(pill)pill.textContent='❤️ '+result.vidas;}if(response.status===409&&Number(result.vidas)===0){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',lives:0,maxLives:result.vidas_maximas||5,vidaPerdida:false,lockWhenEmpty:true}}));return}throw new Error(result.error||'Não foi possível verificar.');}state.requestKey=newRequestKey();
-  if(result.vidas!==undefined){const lives=document.querySelector('.hud-pill.lives');if(lives)lives.textContent='❤️ '+result.vidas;}
+  const result=await response.json();if(!response.ok){if(result.vidas!==undefined){const pill=document.querySelector('.hud-pill.lives');if(pill)pill.textContent='❤️ '+result.vidas;}if(result.vidas!==undefined)window.papertUpdateLives?.(result.vidas);if(response.status===409&&Number(result.vidas)===0){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',lives:0,maxLives:result.vidas_maximas||5,vidaPerdida:false,lockWhenEmpty:true}}));return}throw new Error(result.error||'Não foi possível verificar.');}state.requestKey=newRequestKey();
+  if(result.vidas!==undefined){window.papertUpdateLives?.(result.vidas);}
   $('solutionBtn').style.display='none';solutionText='';
   $('checkBtn').disabled=true; $('checkBtn').textContent='Responder';$('nextBtn').style.display='none';
   if(!result.correct)showFeedback(false,'Ainda não é isso. '+(result.hint||result.feedback||'Revise a simulação.'));
@@ -522,4 +522,5 @@ window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas
  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(!correct.classList.contains('hidden'))byId('correctCelebrationContinue').click();else if(!phase.classList.contains('hidden'))byId('phaseRewardContinue').click();else if(!lock.classList.contains('hidden'))close(lock)});
 })();
 </script>
+{% include 'gamificacao/partials/temporizador_vidas.html' %}
 </body></html>
