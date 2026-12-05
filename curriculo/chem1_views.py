@@ -14,7 +14,7 @@ from .rewards import conceder_moedas_por_questao
 from .views import fase_esta_liberada,contexto_papel,papel_efetivo
 from .chem1_engine import calculate,is_correct
 from gamificacao.models import PerfilUsuario,TentativaFase,RespostaTentativa,ProgressoFase
-from gamificacao.vidas import registrar_resposta_com_vida
+from gamificacao.vidas import registrar_resposta_com_vida, obter_perfil_com_vidas_atualizadas, estado_vidas
 
 def _public_exercise(q):
     data=json.loads(json.dumps(q.dados_dinamicos or {}))
@@ -28,7 +28,7 @@ def chem1_player(request, fase_id):
     fase = get_object_or_404(Fase.objects.select_related('modulo__disciplina'), pk=fase_id, modulo__disciplina__slug='quimica-1')
     if not fase_esta_liberada(request, fase):
         return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
-    perfil, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    perfil = obter_perfil_com_vidas_atualizadas(request.user)
     if papel_efetivo(request) == 'aluno' and perfil.vidas <= 0 and not ProgressoFase.objects.filter(perfil=perfil, fase=fase, concluida=True).exists():
         return redirect('trilha', trilha_id=fase.modulo.disciplina_id)
     attempt = TentativaFase.objects.create(perfil=perfil, fase=fase, fase_titulo_snapshot=fase.titulo, total_questoes=1)
@@ -85,7 +85,7 @@ def chem1_player(request, fase_id):
     module_phases = list(fase.modulo.fases.order_by('ordem', 'id'))
     module_phase_order = next((index for index, item in enumerate(module_phases, start=1) if item.pk == fase.pk), 1)
     context = contexto_papel(request)
-    context.update({'fase': fase, 'perfil': perfil, 'module_phase_order': module_phase_order, 'module_phase_total': len(module_phases), 'tema_aplicado': perfil.tema_fundo if papel_efetivo(request) == 'aluno' else fase.modulo.disciplina.tema, 'aparencia_interface': perfil.aparencia_interface, 'chem1_payload': safe_payload})
+    context.update({'fase': fase, 'perfil': perfil, 'module_phase_order': module_phase_order, 'module_phase_total': len(module_phases), 'tema_aplicado': perfil.tema_fundo if papel_efetivo(request) == 'aluno' else fase.modulo.disciplina.tema, 'aparencia_interface': perfil.aparencia_interface, 'chem1_payload': safe_payload, 'estado_vidas': estado_vidas(perfil), 'estado_vidas_url': reverse('estado_vidas_usuario')})
     return render(request, 'curriculo/chem1_player.html', context)
 
 
