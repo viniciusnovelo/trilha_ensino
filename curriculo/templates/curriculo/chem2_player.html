@@ -309,7 +309,7 @@ async function checkAnswer(e){
  else {const raw=$('answerInput')?.value;if(raw==null||raw.trim()===''){showFeedback(false,'Digite um valor numérico.');return}body.value=Number(raw.replace(',','.'));}
  try{
   const response=await fetch(P.urls.check,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(body)});
-  const result=await response.json();if(!response.ok){if(result.vidas!==undefined){const pill=document.querySelector('.hud-pill.lives');if(pill)pill.textContent='❤️ '+result.vidas;}if(result.vidas!==undefined)window.papertUpdateLives?.(result.vidas);if(response.status===409&&Number(result.vidas)===0){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',lives:0,maxLives:result.vidas_maximas||5,vidaPerdida:false,lockWhenEmpty:true}}));return}throw new Error(result.error||'Não foi possível verificar.');}state.requestKey=newRequestKey();
+  const result=await response.json();if(!response.ok){if(result.vidas!==undefined){window.papertUpdateLives?.(result.vidas);}if(result.vidas!==undefined)window.papertUpdateLives?.(result.vidas);if(response.status===409&&Number(result.vidas)===0){document.dispatchEvent(new CustomEvent('papert:answer-wrong',{detail:{message:result.error||'Seus corações acabaram.',lives:0,maxLives:result.vidas_maximas||5,vidaPerdida:false,lockWhenEmpty:true}}));return}throw new Error(result.error||'Não foi possível verificar.');}state.requestKey=newRequestKey();
   if(result.vidas!==undefined){window.papertUpdateLives?.(result.vidas);}
   $('solutionBtn').style.display='none';solutionText='';
   $('checkBtn').disabled=true; $('checkBtn').textContent='Responder';$('nextBtn').style.display='none';
