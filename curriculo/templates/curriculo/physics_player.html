@@ -197,34 +197,8 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 
 
 {% include 'gamificacao/partials/paisagem_animada.html' %}
-<header class="game-header relative z-30">
-  <div class="game-header-inner">
-    <div class="game-header-top">
-
-
-      <div class="game-header-leading"><a class="back-link back-icon-only" href="{% url 'trilha' fase.modulo.disciplina_id %}" aria-label="Voltar ao mapa da trilha" title="Voltar ao mapa da trilha">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
-      </a><svg class="papert-left-logo" width="64" height="64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Símbolo Papert"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30q0-7 8-7h7v67q0 6 7 6h24q7 0 10 8 3-8 10-8h24q6 0 6-6V23h7q8 0 8 7v72q0 7-8 7H82q-10 0-18 9-8-9-18-9H22q-8 0-8-7z"/><path d="M30 18q30-5 50 14v64q-20-17-50-12zM98 18q-10-2-18 2v76q8-6 18-12z"/></g><path d="M32 73c13-17 25-13 39-3 10 8 19 5 26-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/><g filter="url(#glow)" fill="none" stroke-width="5"><circle cx="32" cy="73" r="8" stroke="#438cff"/><circle cx="71" cy="70" r="8" stroke="#22c995"/><circle cx="98" cy="42" r="10" stroke="#ffb52e"/></g><path d="m98 35 2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#ffcf5a"/></svg></div><div class="brand"><div class="papert-brand-copy"><p class="brand-kicker">PAPERT</p><h1 class="brand-title">{{ fase.modulo.disciplina.nome }}</h1></div></div>
-      <div class="hud">
-        {% if papel_efetivo == 'aluno' %}
-          {% include 'gamificacao/partials/controle_aparencia.html' %}
-          {% include 'gamificacao/partials/seletor_tema.html' with tema_atual=perfil.tema_fundo %}
-          {% if modo_teste_ativo %}<span class="hud-pill test">🧪 TESTE</span>{% endif %}
-          <span class="hud-pill xp">NÍVEL {{ perfil.nivel }}</span>
-          <span class="hud-pill coins" id="coinsPill">🪙 {{ perfil.moedas }}</span>
-          <span class="hud-pill lives" id="livesPill"><span aria-hidden="true">❤️</span><span id="livesCount">{{ estado_vidas.vidas }}</span><span class="lives-display" id="hudHearts" aria-label="{{ estado_vidas.vidas }} de 5 corações">{% for i in "12345" %}<span class="life-heart {% if forloop.counter <= estado_vidas.vidas %}is-full{% endif %}">{% if forloop.counter <= estado_vidas.vidas %}♥{% else %}♡{% endif %}</span>{% endfor %}</span></span>
-          <span class="hud-life-timer" id="lifeCountdown" {% if estado_vidas.segundos_para_proxima_vida <= 0 %}hidden{% endif %}>+1 ❤️ em <strong id="lifeCountdownValue">--:--</strong></span>
-        {% else %}
-          <span class="hud-pill teacher">Professor</span>
-        {% endif %}
-      </div>
-    </div>
-    <div class="phase-progress">
-      <div class="phase-meta"><span class="phase-name">{{ fase.modulo.titulo }}</span><span id="counter"></span></div>
-      <div class="phase-track"><div class="phase-fill" id="phase-progress-fill"></div></div>
-    </div>
-  </div>
-</header>
+{% url 'trilha' fase.modulo.disciplina_id as cabecalho_volta %}
+{% include 'gamificacao/partials/cabecalho_padrao.html' with cabecalho_papel=papel_efetivo cabecalho_preview=False cabecalho_titulo=fase.modulo.disciplina.nome cabecalho_volta=cabecalho_volta cabecalho_progresso_rotulo=fase.modulo.titulo cabecalho_progresso_texto_id="counter" cabecalho_progresso_fill_id="phase-progress-fill" cabecalho_progresso_percentual=0 %}
 <div class="shell">
  <main class="layout">
   <section class="panel">
@@ -290,13 +264,8 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
  function newRequestKey(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
  let requestKey = newRequestKey();
  const $=id=>document.getElementById(id);
- const lifeStateUrl="{{ estado_vidas_url }}";
- let lifeSeconds={{ estado_vidas.segundos_para_proxima_vida|default:0 }};
- let lifeRefreshPending=false;
- function formatLifeTime(seconds){const value=Math.max(0,Number(seconds)||0);const minutes=Math.floor(value/60);const rest=value%60;return String(minutes).padStart(2,'0')+':'+String(rest).padStart(2,'0')}
  function renderHeartIcons(containerId,lives,animateLoss=false,previousLives=null){const container=$(containerId);if(!container)return;container.innerHTML='';for(let i=1;i<=5;i++){const heart=document.createElement('span');const full=i<=Number(lives);heart.className=(full?'is-full':'is-empty')+' life-heart';heart.textContent=full?'♥':'♡';if(animateLoss&&previousLives!==null&&i===Number(previousLives))heart.classList.add('is-losing');container.appendChild(heart)}}
- function applyLifeState(state,animateLoss=false){if(!state)return;const previous=Number($('livesCount')?.textContent||state.vidas);const lives=Number(state.vidas)||0;const count=$('livesCount');if(count)count.textContent=lives;renderHeartIcons('hudHearts',lives,animateLoss,previous);const display=$('hudHearts');if(display)display.setAttribute('aria-label',lives+' de '+(state.vidas_maximas||5)+' corações');lifeSeconds=Number(state.segundos_para_proxima_vida)||0;lifeRefreshPending=false;const timer=$('lifeCountdown');if(timer){timer.hidden=lives>=state.vidas_maximas||lifeSeconds<=0;if(!timer.hidden)$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}}
- window.setInterval(async()=>{if(lifeSeconds>0){lifeSeconds-=1;if($('lifeCountdownValue'))$('lifeCountdownValue').textContent=formatLifeTime(lifeSeconds)}if(lifeSeconds<=0&&!lifeRefreshPending&&$('lifeCountdown')&&!$('lifeCountdown').hidden){lifeRefreshPending=true;try{const response=await fetch(lifeStateUrl,{headers:{'X-Requested-With':'XMLHttpRequest'}});if(response.ok)applyLifeState(await response.json());else lifeRefreshPending=false}catch(error){lifeRefreshPending=false;}}},1000);
+ function applyLifeState(state,animateLoss=false){if(!state)return;const previous=Number($('livesCount')?.textContent||state.vidas);const lives=Number(state.vidas)||0;const count=$('livesCount');if(count)count.textContent=lives;renderHeartIcons('hudHearts',lives,animateLoss,previous);const display=$('hudHearts');if(display)display.setAttribute('aria-label',lives+' de '+(state.vidas_maximas||5)+' corações');const pill=$('livesPill');if(pill)pill.dataset.lives=String(lives);document.dispatchEvent(new Event('papert:life-updated'))}
  const state={params:{},time:0,playing:true,lastFrame:0};
  function current(){return questions[index]}
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
