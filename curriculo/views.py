@@ -2666,8 +2666,10 @@ def fase_detalhe(
             ),
         )
 
-    perfil = obter_perfil(
-        request.user
+    perfil = (
+        obter_perfil_com_vidas_atualizadas(request.user)
+        if usuario_e_aluno(request)
+        else obter_perfil(request.user)
     )
 
     request.session[f'respostas_verificadas_fase_{fase.id}'] = {}
@@ -2765,6 +2767,8 @@ def fase_detalhe(
         'progresso': progresso,
         'sem_vidas': sem_vidas,
         'tema_aplicado': tema_aplicado,
+        'estado_vidas': estado_vidas(perfil) if usuario_e_aluno(request) else None,
+        'estado_vidas_url': reverse('estado_vidas_usuario') if usuario_e_aluno(request) else '',
     })
 
     return render(
