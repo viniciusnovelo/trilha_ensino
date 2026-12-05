@@ -629,59 +629,7 @@
 
         }
 
-    
-/* Cabeçalho da trilha: dimensões alinhadas ao cabeçalho da tela de exercício */
-.game-header{
-  position:relative; z-index:30;
-  display:block;
-  flex:0 0 106px !important;
-  width:100%; height:106px !important; min-height:106px !important; max-height:106px !important;
-  box-sizing:border-box; padding:0 !important; margin:0;
-  overflow:visible;
-  background:rgba(2,6,23,.62);
-  border-bottom:1px solid rgba(255,255,255,.10);
-  backdrop-filter:blur(22px);
-  box-shadow:0 10px 35px rgba(0,0,0,.12);
-}
-.game-header-inner{
-  position:relative; width:100%; max-width:none; height:106px !important; min-height:106px !important;
-  margin:0; padding:2px clamp(16px,2vw,28px) 3px;
-  display:grid; grid-template-rows:78px 22px; row-gap:0;
-  box-sizing:border-box;
-}
-.game-header-main{
-  position:relative; width:100%; height:78px !important; min-height:78px !important;
-  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  align-items:center; gap:12px; box-sizing:border-box;
-}
-.header-left{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;gap:10px;min-width:0}
-.papert-header-logo{position:relative;top:11px;display:block;flex:0 0 64px;width:64px;height:64px;transform:none;filter:drop-shadow(0 3px 12px rgba(0,0,0,.28))}
-.game-header .back-link.back-icon-only{position:static;left:auto;top:auto;transform:none;z-index:auto;margin:0;padding:0;flex:0 0 42px;width:42px;height:42px}
-.game-header .back-link.back-icon-only:hover{transform:translateX(-2px)}
-.back-link{display:inline-flex;align-items:center;justify-content:center;color:rgba(226,232,240,.78);text-decoration:none;white-space:nowrap}
-.brand{grid-column:2;grid-row:1;display:flex;flex-direction:column!important;align-items:center!important;justify-content:center;gap:0!important;width:max-content;max-width:100%;margin:0 auto;text-align:center!important}
-.brand-kicker{display:block;width:100%;margin:0;text-align:center!important;font-size:9px;letter-spacing:.3em;font-weight:900;color:rgba(255,255,255,.48);line-height:1.2}
-.brand-title{display:block;width:100%;margin:0;text-align:center!important;font-size:clamp(19px,2vw,27px);font-weight:1000;color:#facc15;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
-.hud{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap;min-width:0}
-.phase-progress{grid-row:2;width:min(570px,100%);max-width:570px;height:22px !important;min-height:22px !important;margin:0 auto;flex:0 0 22px;box-sizing:border-box;align-self:center}
-.phase-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:rgba(255,255,255,.55);font-size:9px;line-height:10px;font-weight:850;margin-bottom:2px;white-space:nowrap}
-.phase-track{height:4px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
-.phase-fill{height:100%;background:linear-gradient(90deg,#facc15,#34d399);border-radius:99px;transition:width .35s ease}
-@media(max-width:760px){
- .game-header{flex:0 0 82px !important;height:82px !important;min-height:82px !important;max-height:82px !important}
- .game-header-inner{height:82px !important;min-height:82px !important;padding:1px 8px 2px;grid-template-rows:56px 22px}
- .game-header-main{height:56px !important;min-height:56px !important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}
- .header-left{gap:5px}
- .papert-header-logo{width:48px;height:48px;flex-basis:48px}
- .game-header .back-link.back-icon-only{width:36px;height:36px;flex-basis:36px}
- .game-header .back-link.back-icon-only svg{width:18px;height:18px}
- .phase-progress{height:22px !important;min-height:22px !important;flex-basis:22px;width:min(570px,96%)}
- .phase-meta{font-size:8px;line-height:9px;margin-bottom:2px}
- .brand-title{max-width:34vw;font-size:18px}
- .brand-kicker{font-size:7px;letter-spacing:.2em}
- .hud{gap:3px;flex-wrap:nowrap}
- .hud-pill{padding:5px 6px;font-size:9px}
-}</style>
+</style>
 
 <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
     <meta name="application-name" content="Papert">
