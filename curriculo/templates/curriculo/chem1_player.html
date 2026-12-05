@@ -245,7 +245,7 @@ const state={data:P,currentId:null,params:{},selectedChoice:null,completed:new S
 const C={blue:'#287f87',cyan:'#35b7a5',green:'#3d9b70',amber:'#dda047',red:'#d7655c',ink:'#263b49',muted:'#748795',grid:'#e6eef0',pale:'#eef7f6',purple:'#8870b8'};
 let canvas=null,ctx=null,W=900,H=360,resizeObserver=null;
 function newRequestKey(){return (window.crypto?.randomUUID?.()||('chem-'+Date.now()+'-'+Math.random().toString(16).slice(2)))}
-function updateChemLives(lives,animateLoss=false){const count=$('chemLivesCount'),container=$('chemHudHearts');if(!count||!container)return;const previous=Number(count.textContent||lives);const current=Math.max(0,Math.min(5,Number(lives)||0));count.textContent=current;container.innerHTML='';for(let i=1;i<=5;i++){const heart=document.createElement('span');const full=i<=current;heart.className='life-heart '+(full?'is-full':'');heart.textContent=full?'♥':'♡';if(animateLoss&&i===previous&&previous>current)heart.classList.add('is-losing');container.appendChild(heart)}container.setAttribute('aria-label',current+' de 5 corações')}
+function updateChemLives(lives,animateLoss=false){const count=$('chemLivesCount'),container=$('chemHudHearts');if(!count||!container)return;const previous=Number(count.textContent||lives);const current=Math.max(0,Math.min(5,Number(lives)||0));count.textContent=current;container.innerHTML='';for(let i=1;i<=5;i++){const heart=document.createElement('span');const full=i<=current;heart.className='life-heart '+(full?'is-full':'');heart.textContent=full?'♥':'♡';if(animateLoss&&i===previous&&previous>current)heart.classList.add('is-losing');container.appendChild(heart)}container.setAttribute('aria-label',current+' de 5 corações');document.dispatchEvent(new Event('papert:life-updated'))}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,d=2){if(!Number.isFinite(Number(v)))return '—';return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function parseNum(v){const raw=String(v??'').trim();return raw?Number(raw.replace(',','.')):NaN}
@@ -560,4 +560,5 @@ window.addEventListener('resize',()=>{if(canvas&&canvas.isConnected)resizeCanvas
  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(!correct.classList.contains('hidden'))byId('correctCelebrationContinue').click();else if(!phase.classList.contains('hidden'))byId('phaseRewardContinue').click();else if(!lock.classList.contains('hidden'))close(lock)});
 })();
 </script>
+{% include 'gamificacao/partials/temporizador_vidas.html' %}
 </body></html>
