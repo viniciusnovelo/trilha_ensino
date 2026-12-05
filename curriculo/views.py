@@ -26,6 +26,8 @@ from .models import (
     Questao,
 )
 
+from gamificacao.vidas import obter_perfil_com_vidas_atualizadas, estado_vidas
+
 from gamificacao.models import (
     PerfilUsuario,
     ProgressoFase,
@@ -2428,6 +2430,9 @@ def trilha_view(
     papel = papel_efetivo(
         request
     )
+    if papel == 'aluno':
+        perfil = obter_perfil_com_vidas_atualizadas(request.user)
+
 
     modo_preview_aluno = (
         papel == 'professor'
@@ -2570,6 +2575,8 @@ def trilha_view(
             fase_atual
         ),
         'tema_aplicado': tema_aplicado,
+        'estado_vidas': estado_vidas(perfil) if papel == 'aluno' else None,
+        'estado_vidas_url': reverse('estado_vidas_usuario') if papel == 'aluno' else '',
     })
 
     return render(
