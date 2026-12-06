@@ -5,7 +5,7 @@
         title="Mudar paisagem da trilha">🎨</button>
 
     <div id="opcoes-tema-usuario"
-        class="absolute top-1/2 right-14 -translate-y-1/2 flex items-center gap-2 rounded-full bg-slate-950/95 border border-white/10 backdrop-blur-xl px-3 py-2 shadow-2xl opacity-0 scale-90 pointer-events-none transition-all duration-200 origin-right">
+        class="theme-options-panel absolute top-1/2 right-14 -translate-y-1/2 flex items-center gap-2 rounded-full bg-slate-950/95 border border-white/10 backdrop-blur-xl px-3 py-2 shadow-2xl opacity-0 scale-90 pointer-events-none transition-all duration-200 origin-right">
         <button type="button" data-theme-option="tema-padrao" aria-label="Noite Estrelada" title="Noite Estrelada" class="theme-option w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-white/20 transition hover:scale-110" style="background:radial-gradient(circle at 70% 25%,#dbeafe 0 8%,transparent 9%),linear-gradient(135deg,#020617,#334155)"></button>
         <button type="button" data-theme-option="tema-floresta" aria-label="Floresta Encantada" title="Floresta Encantada" class="theme-option w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-white/20 transition hover:scale-110" style="background:linear-gradient(135deg,#052e16,#16a34a,#022c22)"></button>
         <button type="button" data-theme-option="tema-deserto" aria-label="Deserto Escaldante" title="Deserto Escaldante" class="theme-option w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-white/20 transition hover:scale-110" style="background:radial-gradient(circle at 75% 25%,#fed7aa 0 12%,transparent 13%),linear-gradient(135deg,#451a03,#d97706,#78350f)"></button>
@@ -14,6 +14,38 @@
         <button type="button" data-theme-option="tema-oceano" aria-label="Oceano Profundo" title="Oceano Profundo" class="theme-option w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-white/20 transition hover:scale-110" style="background:linear-gradient(135deg,#082f49,#0ea5e9,#075985)"></button>
     </div>
 </div>
+
+<style>
+@media (max-width: 640px) {
+    #seletor-tema-usuario .theme-options-panel {
+        top: calc(100% + 10px) !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        justify-items: center !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: min(196px, calc(100vw - 24px)) !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: min(220px, calc(100dvh - 150px)) !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        padding: 12px !important;
+        border-radius: 18px !important;
+        z-index: 1000 !important;
+    }
+
+    #seletor-tema-usuario .theme-options-panel .theme-option {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        touch-action: manipulation;
+    }
+}
+</style>
 
 <script>
 (function(){
