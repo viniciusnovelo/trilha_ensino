@@ -209,7 +209,7 @@ const P=JSON.parse(document.getElementById('chem3-data').textContent);
 let solutionText = '';
 const state={data:P,currentId:null,params:{},selectedChoice:null,completed:new Set(P.completed_ids||[]),xp:P.xp_total||0,time:0,sceneStep:0,polymerUnits:5,activeFunctionalGroup:0,recycleStage:0,requestKey:newRequestKey()};
 const C={blue:'#287f87',cyan:'#35b7a5',green:'#3d9b70',amber:'#dda047',red:'#d7655c',ink:'#263b49',muted:'#748795',purple:'#8870b8',pink:'#c7789b'};
-let canvas=null,ctx=null,W=900,H=360,dpr=1,resizeObserver=null,raf=null;
+let canvas=null,ctx=null,W=900,H=360,dpr=1,resizeObserver=null,raf=null,logicalCanvasWidth=900,canvasScale=1;
 function newRequestKey(){return (window.crypto?.randomUUID?.()||('chem-'+Date.now()+'-'+Math.random().toString(16).slice(2)))}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,d=2){if(!Number.isFinite(Number(v)))return '—';return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -368,8 +368,8 @@ function drawAtomMolecule(cx,cy,kind,scale=1){const X=(v)=>cx+v*scale,Y=(v)=>cy+
 function bond(x1,y1,x2,y2,order=1,color=C.ink){const dx=x2-x1,dy=y2-y1,l=Math.max(1,Math.hypot(dx,dy)),ox=-dy/l*3.3,oy=dx/l*3.3;if(order===1)line(x1,y1,x2,y2,color,2.6);else for(let j=0;j<order;j++){const off=(j-(order-1)/2)*4;line(x1+ox*off/3.3,y1+oy*off/3.3,x2+ox*off/3.3,y2+oy*off/3.3,color,2)}}
 function chain(points,order=1,color=C.blue){for(let i=0;i<points.length-1;i++)bond(...points[i],...points[i+1],order,color)}
 function readouts(items){$('readouts').innerHTML=items.map(x=>`<span class="readout">${safe(x)}</span>`).join('')}
-function resizeCanvas(){canvas=$('simCanvas');if(!canvas)return;const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(300,r.width||900);H=r.height||360;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);drawCurrent()}
-function drawCurrent(){if(!canvas||!canvas.isConnected)return;gridBg();drawScene(current());updateReadouts(current())}
+function resizeCanvas(){canvas=$('simCanvas');if(!canvas)return;const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);const actualWidth=Math.max(1,r.width||900),isChem3=String(current()?.id||'').startsWith('qui3-');logicalCanvasWidth=isChem3&&actualWidth<650?650:actualWidth;canvasScale=actualWidth/logicalCanvasWidth;W=logicalCanvasWidth;H=360;canvas.style.width='100%';canvas.style.height=(H*canvasScale)+'px';canvas.width=Math.round(actualWidth*dpr);canvas.height=Math.round(H*canvasScale*dpr);ctx=canvas.getContext('2d');ctx.setTransform(dpr*canvasScale,0,0,dpr*canvasScale,0,0);drawCurrent()}
+function drawCurrent(){if(!canvas||!canvas.isConnected)return;W=logicalCanvasWidth||canvas.getBoundingClientRect().width||900;H=360;gridBg();drawScene(current());updateReadouts(current())}
 function updateReadouts(e){readouts([])}
 function drawScene(e){const p=state.params,m=W/2,t=state.time;switch(e.simulation.scene){
 case'carbon_properties':{title('O carbono como elemento estrutural','Observe as ligações entre átomos de carbono');node(m,174,'C',C.blue,27);const orb=state.time*.55;ctx.save();ctx.strokeStyle='#b7d8d8';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(m,174,73,37,orb*.3,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(m,174,73,37,Math.PI/2+orb*.3,0,Math.PI*2);ctx.stroke();ctx.restore();circle(m+Math.cos(orb)*73,174+Math.sin(orb)*37,5,C.amber);circle(m+Math.cos(orb+Math.PI/2)*73,174+Math.sin(orb+Math.PI/2)*37,5,C.green);let pts=[[m,90,'H'],[m+92,174,'C'],[m,258,'H'],[m-92,174,'C']];pts.forEach(q=>{bond(m,174,q[0],q[1]);node(q[0],q[1],q[2],q[2]==='C'?C.green:C.amber,17)});break;}
