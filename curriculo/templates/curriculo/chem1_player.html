@@ -218,7 +218,8 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
  .game-header .brand-title{max-width:55vw!important}
  .game-header .phase-progress{margin-top:7px!important}
 }
-</style></head><body class="{{ tema_aplicado|default:'tema-deserto' }}" data-theme="{{ tema_aplicado|default:'tema-deserto' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
+</style>{% include 'curriculo/partials/viewport_simulacao_mobile.html' %}
+</head><body class="{{ tema_aplicado|default:'tema-deserto' }}" data-theme="{{ tema_aplicado|default:'tema-deserto' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 <div class="app">
 {% include 'gamificacao/partials/paisagem_animada.html' %}
 {% url 'trilha' fase.modulo.disciplina_id as cabecalho_volta %}{% widthratio module_phase_order module_phase_total 100 as cabecalho_progresso_percentual %}
@@ -274,7 +275,7 @@ $('content').innerHTML=`<main class="layout math-layout">
 <div class="context">${safe(e.context||'')}</div>
 <div class="scene math-scene">
 <div class="canvas-top"><span><i class="live-dot"></i>${safe(e.simulation.scene.replaceAll('_',' ').toUpperCase())}</span><span id="sceneStatus">${e.simulation.parameters.length?'Parâmetros ajustáveis':'Representação conceitual'}</span></div>
-<canvas id="simCanvas" aria-label="Simulação química interativa"></canvas>
+<div class="simulation-canvas-viewport" role="region" aria-label="Área da simulação. Deslize horizontalmente para visualizar todo o desenho."><canvas id="simCanvas" aria-label="Simulação química interativa"></canvas></div>
 <div class="canvas-foot">${safe(e.simulation.description||'')}</div>
 
 <div class="readouts" id="readouts"></div></div>
