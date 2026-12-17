@@ -209,7 +209,7 @@ const P=JSON.parse(document.getElementById('chem2-data').textContent);
 let solutionText = '';
 const state={data:P,currentId:null,params:{},selectedChoice:null,completed:new Set(P.completed_ids||[]),xp:P.xp_total||0,time:0,requestKey:newRequestKey()};
 const C={blue:'#287f87',cyan:'#35b7a5',green:'#3d9b70',amber:'#dda047',red:'#d7655c',ink:'#263b49',muted:'#748795',grid:'#e6eef0',pale:'#eef7f6',purple:'#8870b8'};
-let canvas=null,ctx=null,W=900,H=360,resizeObserver=null,raf=null;
+let canvas=null,ctx=null,W=900,H=360,resizeObserver=null,raf=null,logicalCanvasWidth=900,canvasScale=1;
 function newRequestKey(){return (window.crypto?.randomUUID?.()||('chem-'+Date.now()+'-'+Math.random().toString(16).slice(2)))}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,d=2){if(!Number.isFinite(Number(v)))return '—';return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -339,7 +339,7 @@ function showFeedback(good,msg){const f=$('feedback');f.className='feedback show
 function toggleSolution(){const box=$('solutionBox');box.classList.toggle('show');if(!box.classList.contains('show')){box.innerHTML='';return}box.innerHTML='<b>Resolução:</b> '+safe(solutionText||'A resolução ficará disponível após o envio da resposta.');}
 function nextExercise(){const i=state.data.exercises.findIndex(e=>e.id===state.currentId);if(i<state.data.exercises.length-1)loadExercise(state.data.exercises[i+1].id);else window.location.href=P.urls.map}
 // Canvas utilities
-function resizeCanvas(){canvas=$('simCanvas');if(!canvas)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.round(360*dpr);canvas.style.height='360px';ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);W=rect.width;H=360;drawCurrent()}
+function resizeCanvas(){canvas=$('simCanvas');if(!canvas)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),actualWidth=rect.width||900,isChem2=String(current()?.id||'').startsWith('qui2-');logicalCanvasWidth=isChem2&&actualWidth<650?650:actualWidth;canvasScale=actualWidth/logicalCanvasWidth;W=logicalCanvasWidth;H=360;canvas.style.width='100%';canvas.style.height=(H*canvasScale)+'px';canvas.width=Math.max(1,Math.round(actualWidth*dpr));canvas.height=Math.max(1,Math.round(H*canvasScale*dpr));ctx=canvas.getContext('2d');ctx.setTransform(dpr*canvasScale,dpr*canvasScale);drawCurrent()}
 function gridBg(){ctx.fillStyle='#fbfdff';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#edf1f7';ctx.lineWidth=1;for(let x=20;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=18;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
 function txt(s,x,y,size=11,color=C.ink,weight=650,align='left'){ctx.save();ctx.font=`${weight} ${size}px Inter,ui-sans-serif,system-ui,sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(String(s),x,y);ctx.restore()}
 function line(x1,y1,x2,y2,color=C.ink,width=1.6,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
@@ -351,7 +351,7 @@ function equalAxes(span,opts={}){const pad=opts.pad??48,top=opts.top??78,bottom=
 function plotFn(g,fn,color=C.blue,width=2.6,steps=300){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.beginPath();let started=false;for(let i=0;i<=steps;i++){let x=g.xmin+(g.xmax-g.xmin)*i/steps,y=fn(x),px=g.X(x),py=g.Y(y);if(!Number.isFinite(y)||py<-100||py>H+100){started=false;continue}if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)}ctx.stroke();ctx.restore()}
 function plot(g,fn,color=C.blue,width=2.6,steps=300){const o={xmin:g.xmin,xmax:g.xmax};plotFn(g,fn,color,width,steps)}
 function coordLabel(label,x,y,color=C.blue,dx=9,dy=-12){txt(label,x+dx,y+dy,10,color,800)}
-function drawCurrent(){if(!canvas||!canvas.isConnected)return;const e=current();if(!e)return;W=canvas.getBoundingClientRect().width||900;H=360;ctx=canvas.getContext('2d');gridBg();drawScene(e);}
+function drawCurrent(){if(!canvas||!canvas.isConnected)return;const e=current();if(!e)return;W=logicalCanvasWidth||canvas.getBoundingClientRect().width||900;H=360;ctx=canvas.getContext('2d');gridBg();drawScene(e);}
 function atomDiagram(cx,cy,z,n,maxR=105){
  const capacities=[2,8,8,2],counts=[],total=Math.max(1,z);let remaining=total;for(let i=0;i<4;i++){const q=Math.min(capacities[i],remaining);counts.push(q);remaining-=q;if(remaining<=0)break;}
  const shells=counts.length,step=maxR/(shells+0.55),nucleusR=Math.max(20,step*.34);
