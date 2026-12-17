@@ -1,0 +1,24 @@
+<style>
+/* Preserva a proporção e a área útil das simulações em telas estreitas.
+   O desenho mantém uma largura mínima e pode ser explorado por rolagem horizontal. */
+@media (max-width: 760px) {
+    .simulation-canvas-viewport {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, .65) rgba(15, 23, 42, .18);
+    }
+
+    .simulation-canvas-viewport > canvas {
+        display: block;
+        width: 720px !important;
+        min-width: 720px !important;
+        max-width: none !important;
+    }
+}
+</style>
