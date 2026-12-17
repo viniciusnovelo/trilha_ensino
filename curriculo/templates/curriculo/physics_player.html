@@ -191,6 +191,7 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
 .life-lock-card a{display:inline-flex;justify-content:center;padding:12px 18px;border-radius:11px;background:#fda4af;color:#321824;font-weight:900;text-decoration:none}
 .feedback-life-loss{padding:8px 10px;border-radius:9px;background:rgba(251,113,133,.13);color:#fda4af;font-size:13px;font-weight:900}
 </style>
+{% include 'curriculo/partials/viewport_simulacao_mobile.html' %}
 </head>
 <body class="{{ tema_aplicado|default:'tema-padrao' }}" data-theme="{{ tema_aplicado|default:'tema-padrao' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 
@@ -203,7 +204,7 @@ body[data-appearance="claro"] .readout{color:#20364d;background:#dce8f3}
  <main class="layout">
   <section class="panel">
    <div class="muted" id="topic"></div><h2 id="exercise-title" style="margin:7px 0 12px"></h2><p id="context" class="muted"></p>
-   <div class="scene"><canvas id="simCanvas" aria-label="Simulação física interativa"></canvas><div class="transport"><button id="playBtn" type="button">Ⅱ Pausar</button><button id="stepBtn" type="button">Avançar 1 passo</button><button id="resetBtn" type="button">↺ Reiniciar</button></div><div class="readouts" id="readouts"></div></div>
+   <div class="scene"><div class="simulation-canvas-viewport" role="region" aria-label="Área da simulação. Deslize horizontalmente para visualizar todo o desenho."><canvas id="simCanvas" aria-label="Simulação física interativa"></canvas></div><div class="transport"><button id="playBtn" type="button">Ⅱ Pausar</button><button id="stepBtn" type="button">Avançar 1 passo</button><button id="resetBtn" type="button">↺ Reiniciar</button></div><div class="readouts" id="readouts"></div></div>
    <div class="parameters" id="parameters"></div>
    <p class="muted" id="simulation-description" style="font-size:13px"></p>
   </section>
