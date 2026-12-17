@@ -191,7 +191,8 @@ body[data-appearance="claro"] .transport button{color:#17283b;background:#e2ebf4
  .game-header .game-header-top>.hud{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;justify-content:center!important}
 }
 
-.feedback-card{display:grid;gap:9px}.feedback.good,.feedback-card.good{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(20,83,45,.34),rgba(23,43,66,.96) 62%);border:1px solid rgba(74,222,128,.42);box-shadow:0 12px 32px rgba(22,163,74,.10);color:#e2f8e9;padding:16px;border-radius:14px}.feedback.good strong,.feedback-card.good strong{color:#dcfce7}.feedback-explanation-label{color:#a7f3d0;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.feedback-explanation{color:#e2f8e9;line-height:1.65;margin:0}.feedback-next-note{color:#a7f3d0;font-size:12px;font-weight:750;margin:0}.challenge-actions #finishBtn{background:#f3b64f;color:#25180a;border:1px solid #f8ca77;font-weight:850}.feedback.bad{background:linear-gradient(135deg,rgba(127,29,29,.28),rgba(23,43,66,.97) 62%);border:1px solid rgba(248,113,113,.42);color:#fee2e2;padding:16px;border-radius:14px}.feedback.bad strong{color:#fecaca}.feedback.bad .feedback-action{margin-top:10px}</style></head><body class="{{ tema_aplicado|default:'tema-deserto' }}" data-theme="{{ tema_aplicado|default:'tema-deserto' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
+.feedback-card{display:grid;gap:9px}.feedback.good,.feedback-card.good{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(20,83,45,.34),rgba(23,43,66,.96) 62%);border:1px solid rgba(74,222,128,.42);box-shadow:0 12px 32px rgba(22,163,74,.10);color:#e2f8e9;padding:16px;border-radius:14px}.feedback.good strong,.feedback-card.good strong{color:#dcfce7}.feedback-explanation-label{color:#a7f3d0;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.feedback-explanation{color:#e2f8e9;line-height:1.65;margin:0}.feedback-next-note{color:#a7f3d0;font-size:12px;font-weight:750;margin:0}.challenge-actions #finishBtn{background:#f3b64f;color:#25180a;border:1px solid #f8ca77;font-weight:850}.feedback.bad{background:linear-gradient(135deg,rgba(127,29,29,.28),rgba(23,43,66,.97) 62%);border:1px solid rgba(248,113,113,.42);color:#fee2e2;padding:16px;border-radius:14px}.feedback.bad strong{color:#fecaca}.feedback.bad .feedback-action{margin-top:10px}</style>{% include 'curriculo/partials/viewport_simulacao_mobile.html' %}
+</head><body class="{{ tema_aplicado|default:'tema-deserto' }}" data-theme="{{ tema_aplicado|default:'tema-deserto' }}" data-appearance="{{ aparencia_interface|default:'escuro' }}">
 <div class="app">
 {% include 'gamificacao/partials/paisagem_animada.html' %}
 {% url 'trilha' fase.modulo.disciplina_id as cabecalho_volta %}{% widthratio module_phase_order module_phase_total 100 as cabecalho_progresso_percentual %}
@@ -246,7 +247,7 @@ $('content').innerHTML=`<main class="layout math-layout">
 <div class="context">${safe(e.context||'')}</div>
 <div class="scene math-scene">
 <div class="canvas-top"><span><i class="live-dot"></i>${safe(e.simulation.scene.replaceAll('_',' ').toUpperCase())}</span><span id="sceneStatus">${e.simulation.parameters.length?'Parâmetros ajustáveis':'Representação conceitual'}</span></div>
-<canvas id="simCanvas" aria-label="Simulação química interativa"></canvas>
+<div class="simulation-canvas-viewport" role="region" aria-label="Área da simulação. Deslize horizontalmente para visualizar todo o desenho."><canvas id="simCanvas" aria-label="Simulação química interativa"></canvas></div>
 <div class="canvas-foot">${safe(e.simulation.description||'')}</div>
 
 <div class="readouts" id="readouts"></div></div>
