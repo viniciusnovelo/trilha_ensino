@@ -247,7 +247,7 @@ $('content').innerHTML=`<main class="layout math-layout">
 <div class="context">${safe(e.context||'')}</div>
 <div class="scene math-scene">
 <div class="canvas-top"><span><i class="live-dot"></i>${safe(e.simulation.scene.replaceAll('_',' ').toUpperCase())}</span><span id="sceneStatus">${e.simulation.parameters.length?'Parâmetros ajustáveis':'Representação conceitual'}</span></div>
-<div class="simulation-canvas-viewport" role="region" aria-label="Área da simulação. Deslize horizontalmente para visualizar todo o desenho."><canvas id="simCanvas" aria-label="Simulação química interativa"></canvas></div>
+<div class="simulation-canvas-viewport" role="region" aria-label="Área da simulação, ajustada à largura disponível."><canvas id="simCanvas" aria-label="Simulação química interativa"></canvas></div>
 <div class="canvas-foot">${safe(e.simulation.description||'')}</div>
 
 <div class="readouts" id="readouts"></div></div>
